@@ -71,9 +71,9 @@ def finish(name):
     if r.returncode: raise RuntimeError(r.stdout.decode(errors='replace')[-1200:])
     print('fig',name,'ready')
 def fig1():
-    """Bilateral contact changes and paired decision rule (schematic, no EEG values)."""
+    """The problem (schematic, example scores), average against worst swap, and four ways to return."""
     from itertools import combinations
-    init(167)
+    init(164)
     # Preserve the nominal left-side cEEGrid projection. One site denotes a pair.
     positions=[(r['label'][9:].lstrip('0'),float(r['y']),float(r['z']))
                for r in data_tsv() if r['label'].startswith('ceegrid_L')]
@@ -81,95 +81,98 @@ def fig1():
     assert names==['1','2','3','4','4a','4b','5','6','7','8']
     before=set(names)-{'1','8'}
     after=set(names)-{'2','6'}
-    shared=before & after
-    assert shared=={'3','4','4a','4b','5','7'}
-    subsets=[set(combinations(sorted(m),4)) for m in (before,after)]
-    assert len(subsets[0])==len(subsets[1])==70
-    assert len(subsets[0] & subsets[1])==15
-    assert len(before-after)==len(after-before)==2
-    panel(1,8,'a')
-    txt(114,8,'Replacing two bilateral pairs (4 of 16 contacts)',sz=9.9)
+    old,new=[set(combinations(sorted(m),4)) for m in (before,after)]
+    assert len(old)==len(new)==70 and len(old & new)==15 and len(new-old)==55
     def ear(x,y):
         # Schematic left pinna. The outline is an orientation cue, not a measured contour.
-        add(r'\begin{scope}[shift={'+pt(x,y)+r'},draw=light,line cap=round,line join=round]')
-        add(r"""\draw[line width=.79pt]
+        add(r'\begin{scope}[shift={'+pt(x,y)+r'},scale=0.8,draw=light,line cap=round,line join=round]')
+        add(r"""\draw[line width=.7pt]
  (-14,-8) .. controls (-18,-14) and (-15,-24) .. (-6,-27)
  .. controls (4,-31) and (16,-27) .. (17,-15)
  .. controls (19,-4) and (14,5) .. (9,11)
  .. controls (5,16) and (6,22) .. (1,26)
  .. controls (-4,30) and (-12,27) .. (-11,20)
  .. controls (-11,16) and (-8,15) .. (-11,10);
-\draw[line width=.65pt]
+\draw[line width=.55pt]
  (-12,-10) .. controls (-16,-18) and (-9,-25) .. (0,-24)
  .. controls (10,-24) and (15,-17) .. (13,-9)
  .. controls (12,-3) and (10,0) .. (8,3);
-\draw[line width=.65pt]
+\draw[line width=.55pt]
  (-9,-19) .. controls (-7,-14) and (2,-13) .. (5,-6)
  .. controls (9,3) and (4,10) .. (-2,13);
 \draw[line width=.65pt]
- (5,-6) .. controls (3,-11) and (4,-15) .. (7,-19);
-\draw[line width=.75pt]
  (-15,-9) .. controls (-11,-11) and (-6,-8) .. (-5,-6)
  .. controls (1,-6) and (4,0) .. (0,5)
  .. controls (-3,8) and (-5,8) .. (-5,12)
  .. controls (-6,15) and (-9,14) .. (-10,12);
-\draw[line width=.75pt]
- (-14,-2) .. controls (-13,-4) and (-9,-2) .. (-9,1)
- .. controls (-9,3) and (-12,5) .. (-12,7);
 \end{scope}""")
+    def cross(x,y,r,style):
+        line(x-r,y-r,x+r,y+r,style); line(x-r,y+r,x+r,y-r,style)
     def contact(x,y,kind):
-        if kind=='shared':circle(x,y,3.05,'draw=ink,fill=white,line width=.85pt')
-        elif kind=='swap':circle(x,y,3.6,'draw=blue,fill=blue,line width=.50pt')
-        else:circle(x,y,1.6,'draw=mid,fill=mid,line width=.35pt')
-    for ox,layout,title in [(44,before,r'Before ($M$)'),(175,after,r'After ($N$)')]:
-        oy=76.5
-        txt(ox,22.5,title,sz=9.5)
+        if kind=='use':circle(x,y,2.7,'draw=ink,fill=white,line width=.8pt')
+        elif kind=='new':circle(x,y,3.5,'draw=blue,fill=blue,line width=.5pt')
+        elif kind=='fail':circle(x,y,3.5,'draw=ink,fill=white,line width=.8pt'); cross(x,y,2.4,'ink,line width=.9pt')
+        elif kind=='spare':circle(x,y,1.5,'draw=mid,fill=mid,line width=.35pt')
+        else:cross(x,y,1.9,'mid,line width=.75pt')
+    def box(x,y,X,Y,style):
+        add(r'\draw['+style+'] '+pt(x,y)+' rectangle '+pt(X,Y)+';')
+    grey,open_,full=('draw=mid,fill=light,line width=.5pt','draw=ink,fill=white,line width=.5pt','draw=blue,fill=blue,line width=.5pt')
+    # (a) One EEG window, two layouts, two choices.
+    panel(1,8,'a')
+    txt(118,8,'Same EEG, other contacts, another choice',sz=9.9)
+    for ox,layout,title in [(50,before,r'Before ($M$)'),(182,after,r'After ($N$)')]:
+        oy=68
+        txt(ox,21,title,sz=9.2)
         ear(ox,oy)
-        coords=[(ox-101*y,oy-99*z) for _,y,z in positions]
-        path(coords,'line width=.56pt,light')
+        coords=[(ox-82*y,oy-80*z) for _,y,z in positions]
+        path(coords,'line width=.5pt,light')
         for (n,y,z),(x,Y) in zip(positions,coords):
-            kind='shared' if n in shared else 'swap' if n in layout else 'off'
+            if n in layout: kind='fail' if n not in after else 'new' if n not in before else 'use'
+            else: kind='spare' if layout is before else 'gone'
             contact(x,Y,kind)
-            label=r'\textbf{'+n+'}' if kind=='swap' else n
-            txt(x-10*y/.34,Y-9*z/.34,label,sz=8.6,
-                style={'swap':'text=blue','off':'text=mid','shared':'text=ink'}[kind])
-    line(94,76,129,76,'->,line width=.8pt')
-    txt(111.5,66,'2, 6 out',sz=8.9)
-    txt(111.5,86,'1, 8 in',sz=8.9)
-    for x,kind,label in [(18,'shared','Retained'),(87,'swap','Exchanged'),(167,'off','Inactive')]:
-        contact(x,132,kind)
-        txt(x+7.5,132,label,'west',8.8)
-    line(3,143,216,143,'light,line width=.48pt')
-    txt(109.5,155,r'6 shared pairs $\ \Longrightarrow\ \binom{6}{4}=15$ shared subsets',sz=9.9)
-    panel(231,8,'b')
-    txt(309,8,'How a linear rule decides',sz=9.9)
-    for y,s in ((23,'70 eight-channel decoders'),(42,r'Score $f_j(S)$ per subset'),(61,r'$\sum_S w_M(S)\,f_j(S)$'),(80,'Choose the highest total')):
-        if y<80: line(302,y+5.5,302,y+12,'-{Stealth[length=3.4pt,width=3.2pt]},line width=.6pt')
-        txt(302,y,s,sz=9.4 if y!=61 else 9.8)
-    # A pair that fails and works again, under four rules. The rules differ only until another pair fails.
-    line(233,90,371,90,'light,line width=.48pt')
-    panel(231,99,'d')
-    txt(309,99,'When does a pair return?',sz=9.9)
-    t=[276,288,325,361,372]
-    for x,s in zip(t[1:4],('X fails','works again','Y fails')):
-        txt(x,111.5,r'\strut '+s,sz=8.2); line(x,117,x,165,'light,densely dashed,line width=.55pt')
-    for y,s,h in ((122.5,'Immediate',3.4),(135,'Agreed',3.4),(147.5,'Half weight',1.7),(160,'Waiting',0)):
-        txt(231,y,r'\strut '+s,'west',8.6); late=13 if s=='Agreed' else 0
-        for u,v,g in ((t[0],t[1],3.4),(t[2]+late,t[3],h),(t[3],t[4],3.4)):
-            if g: add(r'\fill[blue] '+pt(u,y-g)+' rectangle '+pt(v,y+g)+';')
-        if late: txt(t[2]+late/2,y,r'$\ne$',sz=8.6,style='text=mid')
-        if not h: txt((t[2]+t[3])/2,y,r'\strut idle',sz=8.6,style='text=mid')
-    panel(383,8,'c')
-    txt(456,8,'Average or worst swap?',sz=9.9)
-    # Exact values from Supplementary Section S10.5: only single positions contribute, two candidates with equal means.
+            txt(x-9.2*y/.34,Y-8.4*z/.34,r'\textbf{'+n+'}' if kind in ('fail','new') else n,sz=8.3,
+                style={'new':'text=blue','spare':'text=mid','gone':'text=mid'}.get(kind,'text=ink'))
+    line(98,68,134,68,'->,line width=.8pt')
+    txt(116,59.5,r'\strut 2, 6 fail',sz=8.5)
+    txt(116,77,r'\strut 1, 8 take over',sz=8.5)
+    # Example totals. Grey: the 15 shared subsets, equally long in both layouts. The rest: the other 55.
+    txt(116,105.5,r'\strut Total scores (example)',sz=8.4,style='text=mid')
+    shared={'Attended':11,'Ignored':9}
+    for x,rest,style in [(4,{'Attended':41,'Ignored':34},open_),(136,{'Attended':33,'Ignored':43},full)]:
+        best=max(shared,key=lambda k:shared[k]+rest[k])
+        for y,k in ((117,'Attended'),(128,'Ignored')):
+            txt(x,y,r'\strut '+(r'\textbf{'+k+'}' if k==best else k),'west',8.5)
+            box(x+38,y-3.4,x+38+shared[k],y+3.4,grey)
+            box(x+38+shared[k],y-3.4,x+38+shared[k]+rest[k],y+3.4,style)
+        txt(x,141,r'\strut Choice: \textbf{'+best.lower()+' talker}','west',8.8,'text=blue' if style==full else 'text=ink')
+    box(4,153,10,159,grey); txt(13.5,156,r'\strut 15 subsets in both: same scores','west',8.4)
+    box(136,153,142,159,open_); box(142,153,148,159,full); txt(151.5,156,r'\strut other 55: replaced','west',8.4)
+    # (b) Exact values from Supplementary Section S10.5: only single positions contribute, two candidates with equal means.
     same=mean(min(m)==min(n) for m in combinations(range(10),8) for n in combinations(range(10),8) if len(set(m)-set(n))==2)
-    equal=100*math.acos(.75)/math.pi; assert abs(same-.6)<1e-12 and round(equal,1)==23.0
-    X,Y=axes(410,130,94,104,0,100,0,60,[0,40,100],[0,20,40,60],r'Swaps, sorted (\%)','')
-    txt(389,78,r'Changed choices (\%)',sz=9.3,style='rotate=90')
-    path([(X(0),Y(50)),(X(100*(1-same)),Y(50)),(X(100*(1-same)),Y(0)),(X(100),Y(0))],'ink,densely dashed,line width=1.1pt')
-    line(X(0),Y(equal),X(100),Y(equal),'blue,line width=1.2pt')
-    txt(X(43),Y(55.5),'Relying on','west',8.8); txt(X(43),Y(49.5),'one position:','west',8.8); txt(X(43),Y(43.5),'mean 20.0','west',8.8)
-    txt(X(43),Y(28.5),'Equal: 23.0','west',8.8,'text=blue')
+    equal=100*math.acos(.75)/math.pi; one=50*(1-same); assert abs(same-.6)<1e-12 and round(equal,1)==23.0 and round(one,1)==20.0
+    panel(238,8,'b')
+    txt(306,8,'The average can mislead',sz=9.9)
+    txt(302,22,r'Changed choices (\%)',sz=9.2)
+    base,unit=145,1.9
+    for x,label,values in [(272,'Average swap',(equal,one)),(332,'Worst swap',(equal,50))]:
+        for u,v,style in ((x-17,values[0],'draw=blue,fill=blue,line width=.7pt'),(x+1.5,values[1],'draw=ink,fill=white,line width=.7pt')):
+            box(u,base,u+15.5,base-unit*v,style); txt(u+7.75,base-unit*v-5.5,f'{v:.0f}',sz=8.8)
+        txt(x,base+9.5,label,sz=8.8)
+    line(244,base,360,base,'line width=.57pt')
+    for y,style,s in ((45,'draw=blue,fill=blue,line width=.7pt','Equal weights'),(57,'draw=ink,fill=white,line width=.7pt','One position only')):
+        box(244,y-3,250,y+3,style); txt(253.5,y,r'\strut '+s,'west',8.6)
+    # (c) A pair that fails and works again, under four rules. The rules differ only until another pair fails.
+    panel(375,8,'c')
+    txt(451,8,'When does a pair return?',sz=9.9)
+    t=[376,392,436,492,513]
+    for x,s in zip(t[1:4],('X fails','X works again','Y fails')):
+        txt(x,22,r'\strut '+s,sz=8.4); line(x,27.5,x,147,'light,densely dashed,line width=.55pt')
+    for y,name,how,h,late in ((45,'Immediate return','as soon as X works',3.4,0),(74,'Agreed return','once both layouts agree',3.4,17),
+                              (103,'New arrivals half','at once, half weight',1.7,0),(132,'Waiting','when Y fails',0,0)):
+        for u,v,g in ((t[0],t[1],3.4),(t[2]+late,t[3],h),(t[3],t[4],3.4)):
+            if g: add(r'\fill[blue] '+pt(u,y+6-g)+' rectangle '+pt(v,y+6+g)+';')
+        txt(375.2,y-5.5,r'\strut '+name+r': \textcolor{mid}{'+how+'}','west',8.6,'fill=white,inner sep=.8pt')
+    add(r'\fill[blue] '+pt(376,153.5)+' rectangle '+pt(384,158.5)+';'); txt(387.5,156,r'\strut X in use (height: its weight)','west',8.4)
     finish(1)
 def data_tsv():
     with (out/'data'/'template.tsv').open() as fp:
