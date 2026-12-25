@@ -1,0 +1,4 @@
+dataset,subsets,window,averaging_coefficients,averaging_kB,averaging_multiplications,averaging_ms,joint_coefficients,joint_kB,joint_multiplications,joint_ms,all_averaging_kB,all_joint_of_each_layout_kB,all_one_decoder_kB
+two-talker,35,60.0,2520,10.08,3108000,0.21643149375449866,126,0.504,153600,0.08164200698956847,36.288,141.912,0.648
+four-talker,70,60.0,18480,73.92,72038400,5.341363008483313,528,2.112,2042880,3.2854430028237402,221.76,1230.24,2.64
+motor imagery,70,2.0,12040,48.16,364450,0.22248999448493123,724,2.896,108095,0.03491397364996374,144.48,1192.448,5.336

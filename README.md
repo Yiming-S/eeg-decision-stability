@@ -1,0 +1,27 @@
+# EEG decision stability
+
+Programs and figure data for the article "Stability of EEG Decoder Decisions When Electrodes Fail and Recover".
+
+Author: Yiming Shen, University of Massachusetts Boston
+
+- `programs/`: main program of each analysis
+- `figures/`: tables behind the figures and `draw.py`, which redraws them (Python 3 and pdflatex)
+- `checksums.csv`: SHA-256 of each protocol and program and the time it was fixed (author's clock)
+
+| Article | Folder in `programs/` |
+|---|---|
+| Model of changed choices (S8) | `2026-12-22-bci2a-decision-stability`, `2026-12-22-earsaad-formula-test` |
+| Averaging against joint decoding (V-A, S9) | `2026-12-22-nemar-joint-tuning`, `2026-12-22-bci2a-joint-tuning`, `2026-12-22-earsaad-joint-tuning` |
+| Test 1 (V-C) | `2026-12-23-learned-weights-worst-swap` |
+| Test 2 (V-D) | `2026-12-23-reliability-weights` |
+| Test 3 (V-D) | `2026-12-23-real-nights` |
+| Test 4 (V-E) | `2026-12-23-when-to-change` |
+| Test 5 (V-E) | `2026-12-23-home-nights` |
+| Test 6 (V-B, V-E) | `2026-12-23-new-listeners` |
+| Agreed return (V-E) | `2026-12-24-return-when-agreed` |
+| Test 7 (V-E) | `2026-12-24-overlapping-windows` |
+| Further analyses (S11) | `2026-12-24-smoothing-dropout-sensitivity`, `2026-12-25-score-smoothing-noise-weights` |
+
+The programs are unchanged copies. They need the public recordings cited in the article, which are not included, and their paths have to be adapted. The protocols are available from the author.
+
+License: GPL-3.0-only

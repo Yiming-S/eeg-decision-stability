@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite the article and this repository."
+title: "Programs and figure data for 'Stability of EEG Decoder Decisions When Electrodes Fail and Recover'"
+type: software
+authors:
+  - family-names: Shen
+    given-names: Yiming
+version: 1.0.0
+license: GPL-3.0-only
+repository-code: "https://github.com/Yiming-S/eeg-decision-stability"
