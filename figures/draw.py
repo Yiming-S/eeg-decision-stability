@@ -35,6 +35,9 @@ def init(h,w=514):
 \definecolor{ink}{HTML}{15191D}
 \definecolor{mid}{HTML}{646B70}
 \definecolor{light}{HTML}{B1B6BA}
+\definecolor{early}{HTML}{D07A1F}
+\definecolor{late}{HTML}{8A3500}
+\definecolor{new}{HTML}{1F7F55}
 \begin{document}
 \fontsize{9}{10.5}\selectfont
 \begin{tikzpicture}[x=1pt,y=-1pt,inner sep=0pt,outer sep=0pt,line width=.47pt,draw=ink,text=ink,
@@ -49,20 +52,13 @@ def line(x,y,X,Y,style=''):
     path([(x,y),(X,Y)],style)
 def circle(x,y,r,style='fill=ink'):
     add(r'\draw['+style+'] '+pt(x,y)+' circle[radius='+str(r)+'pt];')
-def nights():
-    # the two sets of nights, in colours that no dataset uses
-    add(r'\definecolor{early}{HTML}{D07A1F}\definecolor{late}{HTML}{8A3500}')
 def panel(x,y,letter):
     txt(x,y,r'\textbf{('+letter+')}',"west",10)
 def mark(x,y,j,size=2,ave=False):
-    if not j:
-        circle(x,y,size,'fill=blue,draw=blue,line width=.42pt')
-    else:
-        t=size*1.24
-        path([(x,y-t),(x+t,y),(x,y+t),(x-t,y),(x,y-t)],'draw=ink,fill=white,line width=.72pt')
+    circle(x,y,size,'fill='+('white' if j else 'blue')+',draw=blue,line width='+('.72pt' if j else '.42pt'))
     if ave:
-        line(x-1.8,y,x+1.8,y,'white' if not j else 'ink')
-        line(x,y-1.8,x,y+1.8,'white' if not j else 'ink')
+        line(x-1.8,y,x+1.8,y,'blue' if j else 'white')
+        line(x,y-1.8,x,y+1.8,'blue' if j else 'white')
 def finish(name):
     add(r'\end{tikzpicture}\end{document}')
     tex='fig'+str(name)+'.tex'
@@ -110,13 +106,13 @@ def fig1():
         line(x-r,y-r,x+r,y+r,style); line(x-r,y+r,x+r,y-r,style)
     def contact(x,y,kind):
         if kind=='use':circle(x,y,2.7,'draw=ink,fill=white,line width=.8pt')
-        elif kind=='new':circle(x,y,3.5,'draw=blue,fill=blue,line width=.5pt')
+        elif kind=='new':circle(x,y,3.5,'draw=new,fill=new,line width=.5pt')
         elif kind=='fail':circle(x,y,3.5,'draw=ink,fill=white,line width=.8pt'); cross(x,y,2.4,'ink,line width=.9pt')
         elif kind=='spare':circle(x,y,1.5,'draw=mid,fill=mid,line width=.35pt')
         else:cross(x,y,1.9,'mid,line width=.75pt')
     def box(x,y,X,Y,style):
         add(r'\draw['+style+'] '+pt(x,y)+' rectangle '+pt(X,Y)+';')
-    grey,open_,full=('draw=mid,fill=light,line width=.5pt','draw=ink,fill=white,line width=.5pt','draw=blue,fill=blue,line width=.5pt')
+    grey,open_,full=('draw=mid,fill=light,line width=.5pt','draw=ink,fill=white,line width=.5pt','draw=new,fill=new,line width=.5pt')
     # (a) One EEG window, two layouts, two choices.
     panel(1,8,'a')
     txt(118,8,'Same EEG, other contacts, another choice',sz=9.9)
@@ -131,7 +127,7 @@ def fig1():
             else: kind='spare' if layout is before else 'gone'
             contact(x,Y,kind)
             txt(x-9.2*y/.34,Y-8.4*z/.34,r'\textbf{'+n+'}' if kind in ('fail','new') else n,sz=8.3,
-                style={'new':'text=blue','spare':'text=mid','gone':'text=mid'}.get(kind,'text=ink'))
+                style={'new':'text=new','spare':'text=mid','gone':'text=mid'}.get(kind,'text=ink'))
     line(98,68,134,68,'->,line width=.8pt')
     txt(116,59.5,r'\strut 2, 6 fail',sz=8.5)
     txt(116,77,r'\strut 1, 8 take over',sz=8.5)
@@ -144,7 +140,7 @@ def fig1():
             txt(x,y,r'\strut '+(r'\textbf{'+k+'}' if k==best else k),'west',8.5)
             box(x+38,y-3.4,x+38+shared[k],y+3.4,grey)
             box(x+38+shared[k],y-3.4,x+38+shared[k]+rest[k],y+3.4,style)
-        txt(x,141,r'\strut Choice: \textbf{'+best.lower()+' talker}','west',8.8,'text=blue' if style==full else 'text=ink')
+        txt(x,141,r'\strut Choice: \textbf{'+best.lower()+' talker}','west',8.8,'text=new' if style==full else 'text=ink')
     box(4,153,10,159,grey); txt(13.5,156,r'\strut 15 subsets in both: same scores','west',8.4)
     box(136,153,142,159,open_); box(142,153,148,159,full); txt(151.5,156,r'\strut other 55: replaced','west',8.4)
     # (b) Exact values from Supplementary Section S10.5: only single positions contribute, two candidates with equal means.
@@ -155,11 +151,11 @@ def fig1():
     txt(302,22,r'Changed choices (\%)',sz=9.2)
     base,unit=145,1.9
     for x,label,values in [(272,'Average swap',(equal,one)),(332,'Worst swap',(equal,50))]:
-        for u,v,style in ((x-17,values[0],'draw=blue,fill=blue,line width=.7pt'),(x+1.5,values[1],'draw=ink,fill=white,line width=.7pt')):
+        for u,v,style in ((x-17,values[0],'draw=ink,fill=ink,line width=.7pt'),(x+1.5,values[1],'draw=ink,fill=white,line width=.7pt')):
             box(u,base,u+15.5,base-unit*v,style); txt(u+7.75,base-unit*v-5.5,f'{v:.0f}',sz=8.8)
         txt(x,base+9.5,label,sz=8.8)
     line(244,base,360,base,'line width=.57pt')
-    for y,style,s in ((45,'draw=blue,fill=blue,line width=.7pt','Equal weights'),(57,'draw=ink,fill=white,line width=.7pt','One position only')):
+    for y,style,s in ((45,'draw=ink,fill=ink,line width=.7pt','Equal weights'),(57,'draw=ink,fill=white,line width=.7pt','One position only')):
         box(244,y-3,250,y+3,style); txt(253.5,y,r'\strut '+s,'west',8.6)
     # (c) A pair that fails and works again, under four rules. The rules differ only until another pair fails.
     panel(375,8,'c')
@@ -170,9 +166,9 @@ def fig1():
     for y,name,how,h,late in ((45,'Immediate return','as soon as X works',3.4,0),(74,'Agreed return','once both layouts agree',3.4,17),
                               (103,'New arrivals half','at once, half weight',1.7,0),(132,'Waiting','when Y fails',0,0)):
         for u,v,g in ((t[0],t[1],3.4),(t[2]+late,t[3],h),(t[3],t[4],3.4)):
-            if g: add(r'\fill[blue] '+pt(u,y+6-g)+' rectangle '+pt(v,y+6+g)+';')
+            if g: add(r'\fill[new] '+pt(u,y+6-g)+' rectangle '+pt(v,y+6+g)+';')
         txt(375.2,y-5.5,r'\strut '+name+r': \textcolor{mid}{'+how+'}','west',8.6,'fill=white,inner sep=.8pt')
-    add(r'\fill[blue] '+pt(376,153.5)+' rectangle '+pt(384,158.5)+';'); txt(387.5,156,r'\strut X in use (height: its weight)','west',8.4)
+    add(r'\fill[new] '+pt(376,153.5)+' rectangle '+pt(384,158.5)+';'); txt(387.5,156,r'\strut X in use (height: its weight)','west',8.4)
     finish(1)
 def data_tsv():
     with (out/'data'/'template.tsv').open() as fp:
@@ -209,18 +205,18 @@ def paths():
         txt(73,y,r'$M_'+str(i+1)+'$',sz=8.7)
         circle(85,y,2.45,'draw=ink,fill=white,line width=.7pt')
         line(89,y,128,38+.24*(y-38),'-{Stealth[length=3.3pt,width=2.4pt]},line width=.54pt')
-    circle(135,38,5.5,'draw=blue,fill=blue')
+    circle(135,38,5.5,'fill=ink')
     txt(135,38,r'$N$',sz=8.5,style='text=white')
     txt(148,31,'Joint decoding','west',8.8)
     txt(148,45,'Subset averaging','west',8.8)
     txt(245,31,'Wrong','east',8.8)
-    txt(245,45,'Correct','east',8.8,style='text=blue')
+    txt(245,45,r'\textbf{Correct}','east',8.8)
     for x in [255,377]:
         line(x,18,x,56,'light,line width=.48pt')
     for x,how,outcome in [(316,'Count each decision once',r'\textbf{1 more correct decision}'),
                           (445,'Count each eligible swap once',r'\textbf{4 fewer post-swap errors}')]:
         txt(x,30,how,sz=8.75)
-        txt(x,45,outcome,sz=9.35,style='text=blue')
+        txt(x,45,outcome,sz=9.35)
     line(3,62,511,62,'light,line width=.48pt')
     # Common key. The plus sign distinguishes the two sample means.
     for j,(x,s) in enumerate(((44,'Original (640 trials)'),(148,'Refit (615 trials)'))):
@@ -233,7 +229,7 @@ def paths():
     # Both axes use percentage points. The two comparisons have different ranges.
     for k,(field,title,xl,xh,yl,yh,xt,yt) in enumerate([
             ('equal','Subset averaging vs. joint decoding',-3,7,-3,14,[-2,0,2,4,6],[-2,0,2,4,6,8,10,12,14]),
-            ('first','First-order vs. equal weighting',-1.2,2.6,-1,3.6,[-1,0,1,2],[-1,0,1,2,3])]):
+            ('first','First-order vs. equal weights',-1.2,2.6,-1,3.6,[-1,0,1,2],[-1,0,1,2,3])]):
         x0=3+k*257
         panel(x0,89,'bc'[k])
         txt(x0+138,89,r'\strut '+title,sz=9.75)
@@ -260,12 +256,10 @@ def paths():
             assert round(gap,2)==[[2.62,2.50],[.39,.36]][k][j]
             label_x=x0+100+64*j
             mark(label_x,102,j,3.0,True)
-            txt(label_x+7,102,f'+{gap:.2f} pp','west',9.1,
-                style='text='+('blue','ink')[j])
+            txt(label_x+7,102,f'+{gap:.2f} pp','west',9.1)
             centers.append((m,n,j))
         for m,n,j in centers:
-            style=('blue','ink')[j]+',line width=.67pt'
-            line(X(m),Y(m),X(m),Y(n),style)
+            line(X(m),Y(m),X(m),Y(n),'blue,line width=.67pt')
             mark(X(m),Y(n),j,3.45,True)
     finish('S1')
 
@@ -277,11 +271,13 @@ def shape(x,y,kind,colour,size=2.3,open_=False):
     t=size*(1.3 if kind=='d' else .92)
     p=[(x,y-t),(x+t,y),(x,y+t),(x-t,y)] if kind=='d' else [(x-t,y-t),(x+t,y-t),(x+t,y+t),(x-t,y+t)]
     add(r'\draw['+st+'] '+' -- '.join(pt(*b) for b in p)+' -- cycle;')
+# One code for all figures. Colour and shape say which data: one of these datasets, or one of the two sets of nights ('early', 'late', always circles).
+# Open markers and dashed lines are a second analysis of the same data. Black ticks and lines are the model, grey dashed lines are zero or a bound.
+SETS=[('Four talkers','four-talker','original','o','blue'),('Motor imagery','motor imagery','all','s','mid'),('Two talkers','two-talker','own','d','ink')]
 def fig2():
     """(a) Other weights minus equal weights on the same subset scores, for the average swap and for the held-out worst swap of each person, below the rates under equal weights. (b) Learned minus equal weights in fifths of swaps ordered by the extra weight on the replaced contacts, with the slope that the model gives from equal-weight scores. (c) That slope for each person against the slope recorded with arbitrary position weights. Black ticks and lines are the model."""
     from statistics import stdev
-    init(166); t={16:2.13145,15:2.14479,9:2.30600}; dashed='mid!76!white,densely dashed,line width=.5pt'
-    sets=[('Four talkers','four-talker','original','o','blue'),('Motor imagery','motor imagery','all','s','mid'),('Two talkers','two-talker','own','d','ink')]
+    init(166); t={16:2.13145,15:2.14479,9:2.30600}; dashed='mid!76!white,densely dashed,line width=.5pt'; sets=SETS
     def inter(z): m=mean(z); h=t[len(z)]*stdev(z)/len(z)**.5; return m-h,m,m+h
     for x,(name,d,v,m,c) in zip((5,88,174),sets): shape(x,7,m,c,2.45); txt(x+6,7,SAME+name,'west',8.7)
     line(252,3.6,252,10.4,'ink,line width=.9pt'); line(256,7,267,7,'ink,line width=.95pt'); txt(271,7,SAME+'Model','west',8.7)
@@ -331,22 +327,21 @@ def fig3():
     """When uneven weights pay. (a)-(b) First swap from a known layout: difference from equal weights in the rate of changed choices and in accuracy after the swap, against the weight of a spare; lines are the model from equal-weight scores, markers are recorded means with 95% intervals. (c) Working pairs in 17 recorded nights. (d) The planned contrasts of the replay of these nights; ticks are the model."""
     from statistics import stdev
     from itertools import groupby
-    init(136); t={16:2.13145,15:2.14479,9:2.30600}; rows=data('spares'); model=data('spares_model')
-    sets=[('Four talkers','four-talker','original','o','blue'),('Motor imagery','motor imagery','all','s','mid'),('Two talkers','two-talker','own','d','ink')]
+    init(136); t={16:2.13145,15:2.14479,9:2.30600}; rows=data('spares'); model=data('spares_model'); sets=SETS
     rules={1.:'equal',.75:'spares x0.75',.5:'spares half',.25:'spares x0.25',0.:'spares ignored'}; at=lambda z:1-z
     for i,(name,d,v,m,c) in enumerate(sets): x=(5,88,174)[i]; shape(x,7,m,c,2.45); txt(x+6,7,name,'west',8.7)
     for (k,f,title,lo,hi,ticks) in (('a','changed','First swap: choices',*LIMITS['changed']),('b','after','First swap: accuracy',*LIMITS['after'])):
         x0=30 if k=='a' else 157; panel(x0-29,22,k); txt(x0+45,22,title,sz=9.3); X,Y=axes(x0,107,92,76,-.04,1.04,lo,hi,[(at(1.),'1'),(at(.75),'0.75'),(at(.5),'0.5'),(at(.25),'0.25'),(at(0.),'0')],ticks,'Weight of a spare',''); line(X(-.04),Y(0),X(1.04),Y(0),'mid!76!white,densely dashed,line width=.5pt')
-        if k=='a': txt(5,69,'Relative to equal (pp)',sz=9.3,style='rotate=90')
+        if k=='a': txt(5.2,69,'Relative to equal (pp)',sz=9.3,style='rotate=90')
         for (name,d,v,m,c),dx in zip(sets,(-1.7,0,1.7)):
             curve=sorted((at(float(r['weight'])),float(r[f])) for r in model if r['dataset']==d); base=curve[0][1]; path([(X(q),Y(y-base)) for q,y in curve],c+',line width=.95pt'); val={(int(r['person']),r['rule']):float(r[f]) for r in rows if (r['dataset'],r['version'],r['situation'])==(d,v,'any start')}; who=sorted({p for p,_ in val})
             for z,rule in rules.items():
                 if z==1: continue
                 e=[val[p,rule]-val[p,'equal'] for p in who]; h=t[len(e)]*stdev(e)/len(e)**.5; assert lo<=mean(e)-h and mean(e)+h<=hi,(d,f,rule,mean(e),h); x=X(at(z))+dx; line(x,Y(mean(e)-h),x,Y(mean(e)+h),c+',line width=.6pt'); shape(x,Y(mean(e)),m,c,2.3)
     # (c) working pairs, one row per night, in blocks of ten minutes; a thin line where fewer than four pairs worked
-    tint={4:'blue!20!white',5:'blue!38!white',6:'blue!58!white',7:'blue!79!white',8:'blue'}; fill=lambda x,y,X,Y,c: add(r'\fill['+c+'] '+pt(x,y)+' rectangle '+pt(X,Y)+';')
-    txt(276,7,'Pairs','west',8.7); line(302,7,309,7,'mid,line width=.6pt'); txt(311.5,7,'$<$4','west',8.7)
-    for i,(k,c) in enumerate(tint.items()): fill(331+21*i,3.7,338+21*i,10.3,c); txt(340.5+21*i,7,str(k)+('+' if k==8 else ''),'west',8.7)
+    tint={4:'early!20!white',5:'early!43!white',6:'early!70!white',7:'early',8:'early!60!black'}; fill=lambda x,y,X,Y,c: add(r'\fill['+c+'] '+pt(x,y)+' rectangle '+pt(X,Y)+';')
+    line(236,3.6,236,10.4,'ink,line width=.9pt'); line(240,7,251,7,'ink,line width=.95pt'); txt(255,7,'Model','west',8.7); txt(296,7,'Pairs','west',8.7); line(322,7,329,7,'mid,line width=.6pt'); txt(331.5,7,'$<$4','west',8.7)
+    for i,(k,c) in enumerate(tint.items()): fill(351+21*i,3.7,358+21*i,10.3,c); txt(360.5+21*i,7,str(k)+('+' if k==8 else ''),'west',8.7)
     panel(262,22,'c'); txt(336,22,'Nights: working pairs',sz=9.3); X=lambda h: 283+104*h/12.6; N=[[int(r['pairs']) for r in g] for _,g in groupby(data('nights'),key=lambda r:r['night'])]; assert len(N)==17 and max(map(len,N))<=75
     for i,v in enumerate(N):
         y=31+76*(i+.5)/17; b=0
@@ -365,67 +360,62 @@ def fig3():
     finish(3)
 LIMITS=dict(changed=(-5.3,.4,[-5,-4,-3,-2,-1,0]),after=(-3.2,.4,[-3,-2,-1,0]))
 SAME=r'\vphantom{Fy}'                            # the same height for every legend entry, so that baselines agree
-CURVES=(('Fixed number','mid','line width=.95pt',False,('five','six','seven','eight')),('Wait','blue','line width=1.15pt',False,('wait','wait, five','wait, six','wait, seven','wait, eight')),('Fixed delay','blue','densely dashed,line width=.75pt',True,('wait 240 min','wait 120 min','wait 60 min','wait 30 min','wait 20 min')))
+CURVES=(('Five to eight in use','densely dotted,line width=1.1pt',False,('five','six','seven','eight')),('Waiting','line width=1.1pt',False,('wait','wait, five','wait, six','wait, seven','wait, eight')),('Fixed delay','densely dashed,line width=.75pt',True,('wait 240 min','wait 120 min','wait 60 min','wait 30 min','wait 20 min')))
 def curves(X,Y,value):
     """What to do with a contact that works again: one line per kind of rule. value(rule) gives accuracy minus that of taking contacts back at once, and changed choices per night."""
-    for name,c,style,open_,rules in CURVES:
-        q=[value(r) for r in rules]; path([(X(u),Y(v)) for u,v in q],c+','+style)
-        for u,v in q: circle(X(u),Y(v),1.75,('fill=white,draw='+c+',line width=.7pt') if open_ else 'fill='+c+',draw=white,line width=.3pt')
+    for name,style,open_,rules in CURVES:
+        q=[value(r) for r in rules]; path([(X(u),Y(v)) for u,v in q],'early,'+style)
+        for u,v in q: circle(X(u),Y(v),1.75,'fill=white,draw=early,line width=.7pt' if open_ else 'fill=early,draw=white,line width=.3pt')
     u,v=value('all'); assert u==0; circle(X(u),Y(v),2.1,'fill=ink,draw=white,line width=.3pt')
 def sample(x,y,k):
-    name,c,style,open_,_=CURVES[k]; line(x,y,x+13,y,c+','+style); circle(x+6.5,y,1.75,('fill=white,draw='+c+',line width=.7pt') if open_ else 'fill='+c+',draw=white,line width=.3pt'); txt(x+17,y,SAME+name,'west',8.7)
+    name,style,open_,_=CURVES[k]; line(x,y,x+13,y,'early,'+style); circle(x+6.5,y,1.75,'fill=white,draw=early,line width=.7pt' if open_ else 'fill=early,draw=white,line width=.3pt'); txt(x+17,y,SAME+name,'west',8.7)
 def nightly(dataset,scores='first scores'):
     r={q['rule']:q for q in data('waiting') if (q['scores'],q['dataset'],q['weights'])==(scores,dataset,'equal')}; return lambda rule: (float(r[rule]['accuracy'])-float(r['all']['accuracy']),float(r[rule]['changed']))
-def share(name,key,setting):
-    """Mean of the two attention datasets for one set of nights: accuracy minus that of taking contacts back at once, and changed choices in percent of those when they are taken back at once."""
-    r={(q['dataset'],q['rule']):q for q in data(name) if (q[key],q['weights'])==(setting,'equal')}; get=lambda rule,f: mean(float(r[d,rule][f]) for d in ('four-talker','two-talker'))
-    return lambda rule: (get(rule,'accuracy')-get('all','accuracy'),100*get(rule,'changed')/get('all','changed'))
 def fig4():
-    """(a) What to do with a contact that works again, when the failures of 17 and of 79 nights are replayed. (b) Post-swap error of equal weights in 40 designs, model against recorded. (c, d) What an agreed return saves when the output follows the decoder only after a run of equal choices (filled) or the scores are averaged over time (open)."""
-    init(242,252); nights(); kinds=[('four-talker','o','blue','Four talkers'),('motor imagery','s','mid','Motor imagery'),('two-talker','d','ink','Two talkers')]
-    # (a) mean of the two attention datasets (Figs. S5 and S6 show every dataset)
-    panel(1,7,'a'); txt(78,7,'Contacts that work again',sz=9.3); X,Y=axes(30,103,98,85,-.6,.03,0,112,[(-.5,'-0.5'),(-.25,'-0.25'),0],[0,50,100],'Accuracy change (pp)',''); txt(5,60,r'Changed choices (\%)',sz=9.3,style='rotate=90')
-    for name,key,setting,c in (('waiting','scores','first scores','early'),('homes','setting','pairs','late')):
-        v=share(name,key,setting); at=lambda rule: (X(v(rule)[0]),Y(v(rule)[1])); assert abs(v('all')[1]-100)<1e-9 and v('all')[0]==0
-        path([at(r) for r in ('wait','wait, five','all')],c+',line width=1.05pt'); path([at(f'wait {k} min') for k in (240,120,60,30,20)]+[at('all')],c+',densely dashed,line width=.65pt')
-        for k in (240,120,60,30,20): circle(*at(f'wait {k} min'),1.55,'fill=white,draw='+c+',line width=.65pt')
-        for r in ('wait','wait, five'): shape(*at(r),'o',c,2.1)
-        shape(*at('five'),'s',c,2.3); r,=[q for q in data('agreed') if (q['nights'],q['analysis'],q['dataset'])==(name=='waiting' and '17' or '79','first','attention')]; shape(X(-float(r['cost'])),Y(100-float(r['agreed'])),'d',c,2.3)
-        if name=='waiting': txt(at('five')[0]+3,at('five')[1]-7.5,'Five in use',sz=8.7)
-        x,y=at('wait'); txt(x+(-5 if name=='waiting' else 6),y+(-3.5 if name=='waiting' else 3),SAME+{'waiting':'17 nights','homes':'79 nights'}[name],'east' if name=='waiting' else 'west',8.7)
-    circle(X(0),Y(100),2.1,'fill=ink,draw=white,line width=.3pt'); txt(X(0)-6,Y(100)-5.5,'Immediate return','east',8.7); txt(X(.025),Y(34),'Agreed','east',8.7); txt(X(.025),Y(25.5),'return','east',8.7)
+    """(a) What each rule for contacts that work again saves and costs against taking them back at once, when the failures of 17 and of 79 nights are replayed. (b) Post-swap error of equal weights in 40 designs, model against recorded. (c, d) What an agreed return saves when the output follows the decoder only after a run of equal choices (filled) or the scores are averaged over time (open)."""
+    init(260,252); sets=(('17','early'),('79','late'))
+    for x,(n,c) in zip((60,112),sets): circle(x,7,2.1,'fill='+c+',draw=white,line width=.35pt'); txt(x+6,7,SAME+n+' nights','west',8.7)
+    # (a) mean of the two attention datasets (Figs. S5 and S6 show every dataset); an immediate return is zero in both columns
+    panel(1,22,'a'); txt(92,22,'What each rule saves and costs',sz=9.3); rows=data('return_rules'); rules=['Agreed return','At least five','Fixed delay','Five in use','Waiting']; at=lambda i: 38.4+13.4*i; assert len(rows)==10
+    for i,label in enumerate(rules):
+        txt(1,at(i),SAME+label,'west',8.7)
+        if i: line(1,at(i)-6.7,165,at(i)-6.7,'light!60!white,line width=.4pt')
+    for x0,w,first,top,ticks,title,f in ((58,45,0,100,(0,50,100),('Changed choices',r'avoided (\%)'),'avoided'),(118,47,-.85,.1,((-.5,'-0.5'),0),('Accuracy','change (pp)'),'accuracy')):
+        X=lambda z: x0+w*(z-first)/(top-first); line(X(0),31.7,X(0),99,'mid!76!white,densely dashed,line width=.5pt'); line(x0,99,x0+w,99,'line width=.57pt')
+        for q in ticks: q,s=q if type(q)==tuple else (q,str(q)); line(X(q),99,X(q),101.8); txt(X(q),108,f'${s}$',sz=8.5)
+        for k,s in enumerate(title): txt(x0+w/2,120.5+9.8*k,s,sz=9.3)
+        for r in rows: c=dict(sets)[r['nights']]; y=at(rules.index(r['rule']))+(-2.6 if c=='early' else 2.6); lo,m,hi=(float(r[f+e]) for e in ('_low','','_high')); assert first<=lo<=m<=hi<=top; line(X(lo),y,X(hi),y,c+',line width=.75pt'); circle(X(m),y,2.1,'fill='+c+',draw=white,line width=.35pt')
     # (b) the model from one half of the windows, the recorded error in the other half
-    md=data('model_designs'); panel(134,7,'b'); txt(207,7,'Post-swap error',sz=9.3); X,Y=axes(164,103,86,85,0,50,0,50,[0,20,40],[0,20,40],'Model (\\%)',''); txt(142,60,r'Recorded (\%)',sz=9.3,style='rotate=90'); line(X(0),Y(0),X(50),Y(50),'mid!76!white,line width=.7pt'); n=0
-    for i,(d,m,c,l) in enumerate(kinds):
-        v={'four-talker':'original','motor imagery':'all','two-talker':'own'}[d]; q=[r for r in md if (r['dataset'],r['version'])==(d,v)]; shape(170,22.5+10.3*i,m,c,2.3); txt(175.5,22.5+10.3*i,SAME+l,'west',8.7)
-        for k in sorted({(r['positions'],r['replaced']) for r in q}):
-            u=[r for r in q if (r['positions'],r['replaced'])==k]; shape(X(mean(float(r['error_held_model']) for r in u)),Y(mean(float(r['error_held']) for r in u)),m,c,2.1); n+=1
-    assert n==40; txt(X(34),Y(6),'40 designs','center',8.7)
+    md=data('model_designs'); panel(172,22,'b'); txt(219,22,'Post-swap error',sz=9.3); X,Y=axes(200,99,50,68,0,50,0,50,[0,20,40],[0,20,40],'Model (\\%)',''); txt(178,65,r'Recorded (\%)',sz=9.3,style='rotate=90'); line(X(0),Y(0),X(50),Y(50),'ink,line width=.95pt'); n=0
+    for _,d,v,mark_,c in SETS:
+        q=[r for r in md if (r['dataset'],r['version'])==(d,v)]
+        for k in sorted({(r['positions'],r['replaced']) for r in q}): u=[r for r in q if (r['positions'],r['replaced'])==k]; shape(X(mean(float(r['error_held_model']) for r in u)),Y(mean(float(r['error_held']) for r in u)),mark_,c,2.1); n+=1
+    assert n==40; txt(X(31),Y(5),'40 designs','center',8.7)
     # (c, d) switches of the output saved per night by an agreed return, by the run of equal choices that the output waits for
     s=data('smoothing'); z=data('averaging')                             # filled: a run of equal choices; open: scores averaged with this time constant, 79 nights
-    for letter,left,d,v,title,runs,label in (('c',30,'two-talker','own','Two talkers',(1,2,4,8,15,30,60),{1:'1',4:'4',15:'15',60:'60'}),('d',164,'motor imagery','all','Motor imagery',(1,2,3,5,10),{1:'0.1',2:'0.2',5:'0.5',10:'1'})):
-        width=86 if letter=='d' else 88; top=log(runs[-1]); panel(left-29 if letter=='c' else left-30,137,letter); txt(left+width/2,137,title,sz=9.3); X,Y=axes(left,213,width,65,-.12*top,1.06*top,-.05,.45,[(log(k),q) for k,q in label.items()],[0,(.2,'0.2'),(.4,'0.4')],'Run or time constant (s)',''); line(X(-.12*top),Y(0),X(1.06*top),Y(0),'mid!76!white,line width=.5pt')
+    for letter,left,d,v,title,runs,label in (('c',38,'two-talker','own','Two talkers',(1,2,4,8,15,30,60),{1:'1',4:'4',15:'15',60:'60'}),('d',164,'motor imagery','all','Motor imagery',(1,2,3,5,10),{1:'0.1',2:'0.2',5:'0.5',10:'1'})):
+        width=83; top=log(runs[-1]); panel(left-37 if letter=='c' else left-30,146,letter); txt(left+width/2,146,title,sz=9.3); X,Y=axes(left,231,width,74,-.12*top,1.06*top,-.05,.5,[(log(k),q) for k,q in label.items()],[0,(.2,'0.2'),(.4,'0.4')],r'Smoothing time $\tau$ (s)',''); line(X(-.12*top),Y(0),X(1.06*top),Y(0),'mid!76!white,densely dashed,line width=.5pt')
         for w,c,shift in (('17','early',-1.7),('79','late',1.7)):
             q={int(r['run']):[-float(r[k]) for k in ('saved','saved_low','saved_high')] for r in s if (r['nights'],r['dataset'],r['version'])==(w,d,v)}; assert tuple(sorted(q))==runs
             path([(X(log(k))+shift,Y(q[k][0])) for k in runs],c+',line width=.95pt')
             for k in runs: line(X(log(k))+shift,Y(q[k][1]),X(log(k))+shift,Y(q[k][2]),c+',line width=.6pt'); shape(X(log(k))+shift,Y(q[k][0]),'o',c,1.9)
         q={round(float(r['constant'])/(1 if letter=='c' else .1),6):[-float(r[k]) for k in ('saved','saved_low','saved_high')] for r in z if (r['nights'],r['dataset'],r['version'])==('79',d,v) and float(r['constant'])>0}; path([(X(log(k)),Y(q[k][0])) for k in sorted(q)],'late,densely dashed,line width=.65pt')
         for k in q: line(X(log(k)),Y(q[k][1]),X(log(k)),Y(q[k][2]),'late,line width=.4pt'); circle(X(log(k)),Y(q[k][0]),1.55,'fill=white,draw=late,line width=.65pt')
-        if letter=='d': circle(X(log(1.4)),Y(.385),1.55,'fill=white,draw=late,line width=.65pt'); txt(X(log(1.4))+5,Y(.385),SAME+'Averaged scores','west',8.7)
-        first={(w,): min(k for k in runs if all(float(r['saved_high'])>=0 for r in s if (r['nights'],r['dataset'],r['version'])==(w,d,v) and int(r['run'])>=k)) for w in ('17','79')}; k,=set(first.values()); line(X(log(k)),Y(.035),X(log(k)),Y(.13),'mid,densely dotted,line width=.7pt'); txt(X(log(k)),Y(.235),'None detected','center',8.7); txt(X(log(k)),Y(.165),'(runs '+r'$\geq$'+'%g'%(k*(1 if letter=='c' else .1))+' s)','center',8.7)
-        if letter=='c': txt(5,180.5,'Avoided per night',sz=9.3,style='rotate=90'); txt(X(log(4)),Y(.385),SAME+'17 nights','west',8.7); circle(X(log(4))-6,Y(.385),1.9,'fill=early,draw=white,line width=.35pt'); txt(X(log(4)),Y(.315),SAME+'79 nights','west',8.7); circle(X(log(4))-6,Y(.315),1.9,'fill=late,draw=white,line width=.35pt')
+        if letter=='c': [circle(left+u,Y(.465),1.9,'fill='+c+',draw=white,line width=.35pt') for u,c in ((5,'early'),(9.6,'late'))]; txt(left+14.5,Y(.465),SAME+'Runs of equal choices','west',8.7); txt(5.2,194,'Switches avoided',sz=9.3,style='rotate=90'); txt(15,194,'per night',sz=9.3,style='rotate=90')
+        else: circle(left+18,Y(.465),1.55,'fill=white,draw=late,line width=.65pt'); txt(left+23,Y(.465),SAME+'Averaged scores','west',8.7)
+        first={(w,): min(k for k in runs if all(float(r['saved_high'])>=0 for r in s if (r['nights'],r['dataset'],r['version'])==(w,d,v) and int(r['run'])>=k)) for w in ('17','79')}; k,=set(first.values()); line(X(log(k)),Y(.035),X(log(k)),Y(.13),'mid,densely dotted,line width=.7pt'); txt(X(log(k)),Y(.24),'None detected','center',8.7); txt(X(log(k)),Y(.17),'(runs '+r'$\geq$'+'%g'%(k*(1 if letter=='c' else .1))+' s)','center',8.7)
     finish(4)
 
 def waiting():
     """Fig. S5. (a)-(c) The rules in the 17 earlier nights, for each dataset. (d) How much each rule saves against taking every contact back at once, model against recorded."""
-    init(176); sets=[('Four talkers','four-talker','o','blue',1.75,[0,(.5,'0.5'),1,(1.5,'1.5')]),('Two talkers','two-talker','d','ink',.95,[0,(.3,'0.3'),(.6,'0.6'),(.9,'0.9')]),('Motor imagery','motor imagery','s','mid',1.55,[0,(.5,'0.5'),1,(1.5,'1.5')])]
-    for k,x in enumerate((30,120,170)): sample(x,7,k)
-    circle(252,7,2.1,'fill=ink,draw=white,line width=.3pt'); txt(258,7,SAME+'Immediate return','west',8.7)
-    for i,(name,d,m,c,top,ticks) in enumerate(sets):
-        x0=30+123*i; panel(x0-29,24,'abc'[i]); txt(x0+46,24,name,sz=9.6); X,Y=axes(x0,146,92,110,-1.12,.06,0,top,[(-1,'-1'),(-.5,'-0.5'),0],ticks,'Accuracy change (pp)',''); value=nightly(d); curves(X,Y,value)
-        if not i: txt(5,91,'Changed choices per night',sz=9.3,style='rotate=90')
-    panel(373,24,'d'); txt(456,24,'Saved by each rule',sz=9.6); X,Y=axes(408,146,96,110,0,60,0,60,[0,20,40,60],[0,20,40,60],r'Model (\%)',''); txt(385,91,r'Recorded (\%)',sz=9.3,style='rotate=90'); line(X(0),Y(0),X(60),Y(60),'mid!76!white,line width=.7pt'); n=0
-    for i,(name,d,m,c,*_) in enumerate(sets):
+    init(176); axis={'four-talker':(1.75,[0,(.5,'0.5'),1,(1.5,'1.5')]),'motor imagery':(1.55,[0,(.5,'0.5'),1,(1.5,'1.5')]),'two-talker':(.95,[0,(.3,'0.3'),(.6,'0.6'),(.9,'0.9')])}
+    for k,x in enumerate((30,147,216)): sample(x,7,k)
+    circle(303,7,2.1,'fill=ink,draw=white,line width=.3pt'); txt(309,7,SAME+'Immediate return','west',8.7)
+    for i,(name,d,*_) in enumerate(SETS):
+        top,ticks=axis[d]; x0=30+123*i; panel(x0-29,24,'abc'[i]); txt(x0+46,24,name,sz=9.6); X,Y=axes(x0,146,92,110,-1.12,.06,0,top,[(-1,'-1'),(-.5,'-0.5'),0],ticks,'Accuracy change (pp)',''); value=nightly(d); curves(X,Y,value)
+        if not i: txt(5.2,91,'Changed choices per night',sz=9.3,style='rotate=90')
+    panel(373,24,'d'); txt(456,24,'Avoided by each rule',sz=9.6); X,Y=axes(408,146,96,110,0,60,0,60,[0,20,40,60],[0,20,40,60],r'Model (\%)',''); txt(385,91,r'Recorded (\%)',sz=9.3,style='rotate=90'); line(X(0),Y(0),X(60),Y(60),'ink,line width=.95pt'); n=0
+    for i,(name,d,_,m,c) in enumerate(SETS):
         shape(414,42+10.3*i,m,c,2.3); txt(419.5,42+10.3*i,SAME+name,'west',8.7)
         for r in data('waiting'):
             if (r['scores'],r['dataset'],r['weights'])==('first scores',d,'equal') and r['rule']!='all': u,v=-float(r['model_saved']),-float(r['saved']); assert -1e-9<=u<=60 and -1e-9<=v<=60; shape(X(u),Y(v),m,c,2.1); n+=1
@@ -434,7 +424,7 @@ def waiting():
 
 def homes():
     """Fig. S6. The fifth test, on nights of 20 other people. (a) Share of the time with a given number of working pairs, for the two parts of the new nights. (b)-(d) The three rules in the new nights and in the earlier ones; vertical ticks are the model."""
-    init(178); nights(); C=data('homes_contrasts'); P=data('homes_pairs'); find=lambda rows,**k: [r for r in rows if all(r[q]==v for q,v in k.items())]; fill=lambda x,y,X,Y,c: add(r'\fill['+c+'] '+pt(x,y)+' rectangle '+pt(X,Y)+';')
+    init(178); C=data('homes_contrasts'); P=data('homes_pairs'); find=lambda rows,**k: [r for r in rows if all(r[q]==v for q,v in k.items())]; fill=lambda x,y,X,Y,c: add(r'\fill['+c+'] '+pt(x,y)+' rectangle '+pt(X,Y)+';')
     panel(1,24,'a'); txt(83,24,'Working pairs',sz=9.6); X,Y=axes(30,148,104,112,-.6,6.6,0,70,list(range(7)),[0,20,40,60],'Pairs (of six)',''); txt(5,92,r'Share of the time (\%)',sz=9.3,style='rotate=90')
     for j,(part,name,c) in enumerate((('laboratory','Set up by staff','late!38!white'),('own','Put in by the person','late'))):
         fill(35,41+10.3*j-3.1,41,41+10.3*j+3.1,c); txt(44.5,41+10.3*j,SAME+name,'west',8.7)
@@ -442,16 +432,16 @@ def homes():
     new=find(C,nights='new',setting='pairs'); old=find(data('waiting_contrasts'),scores='first scores'); third=[dict(r,dataset='attention' if r['dataset']=='both' else r['dataset']) for r in data('replay') if (r['version'],r['outcome'],r['contrast'])==('main','changed','newcomers - equal')]
     sets=(('four-talker','Four talkers'),('two-talker','Two talkers'),('attention','Mean of both'),('motor imagery','Motor imagery')); y0=(48,75,102,129)
     for (d,name),y in zip(sets,y0): txt(204,y,SAME+(r'\textbf{'+name+'}' if d=='attention' else name),'east',8.7)
-    for k,title,x,A,B,lo,hi,ticks,lab in (('b','Waiting $-$ immediate',212,find(C,nights='earlier',setting='first scores',contrast='wait, equal - all, equal',outcome='saved'),find(new,contrast='wait, equal - all, equal',outcome='saved'),0,100,((0,'0'),(50,'-50'),(100,'-100')),r'Changed choices (\%)'),
-            ('c','Waiting $-$ five',316,find(old,contrast='wait, equal - five, equal',outcome='changed'),find(new,contrast='wait, equal - five, equal',outcome='changed'),.05,-.55,((0,'0'),(-.25,'-0.25'),(-.5,'-0.5')),'Changed per night'),
+    for k,title,x,A,B,lo,hi,ticks,lab in (('b','Avoided by waiting',212,find(C,nights='earlier',setting='first scores',contrast='wait, equal - all, equal',outcome='saved'),find(new,contrast='wait, equal - all, equal',outcome='saved'),100,0,((0,'0'),(50,'50'),(100,'100')),r'Changed choices (\%)'),
+            ('c','Waiting $-$ five in use',316,find(old,contrast='wait, equal - five, equal',outcome='changed'),find(new,contrast='wait, equal - five, equal',outcome='changed'),.05,-.55,((0,'0'),(-.25,'-0.25'),(-.5,'-0.5')),'Changed per night'),
             ('d','New arrivals $-$ equal',420,third,find(new,contrast='five, half - five, equal',outcome='per'),.3,-4,((0,'0'),(-2,'-2'),(-4,'-4')),'Changed choices (pp)')):
-        w=92; U=lambda v: x+w*(hi-v)/(hi-lo) if k!='b' else x+w*(1-v/100); panel(x-8,24,k); txt(x+50,24,title,sz=9); line(x,148,x+w,148,'line width=.57pt'); txt(x+w/2,171,lab,sz=9.3)
+        w=92; U=lambda v: x+w*(hi-v)/(hi-lo) if k!='b' else x+w*v/100; panel(x-8,24,k); txt(x+50,24,title,sz=9); line(x,148,x+w,148,'line width=.57pt'); txt(x+w/2,171,lab,sz=9.3)
         for v,t in ticks: line(U(v),148,U(v),150.8); txt(U(v),157,'$'+t+'$',sz=8.5)
         z=100-100*2**-.5 if k=='b' else 0; line(U(z),36,U(z),148,'mid!76!white,densely dashed,line width=.5pt')
         for (d,_),y in zip(sets,y0):
-            for S,dy,c,open_ in ((A,-5,'early',True),(B,5,'late',False)):
-                r,=[q for q in S if q['dataset']==d]; m,l,h,e=(float(r[q]) for q in ('mean','low','high','model')); assert min(lo,hi)<=l and h<=max(lo,hi),(k,d,l,h); line(U(l),y+dy,U(h),y+dy,c+',line width=.85pt'); line(U(e),y+dy-3.6,U(e),y+dy+3.6,'ink,line width=.9pt'); shape(U(m),y+dy,'d' if d=='attention' else 'o',c,2.3,open_)
-    shape(216,7,'o','early',2.3,True); txt(222,7,SAME+'17 earlier nights','west',8.7); shape(312,7,'o','late',2.3); txt(318,7,SAME+'79 new nights','west',8.7); line(396,3.4,396,10.6,'ink,line width=.9pt'); txt(401,7,SAME+'Model','west',8.7)
+            for S,dy,c in ((A,-5,'early'),(B,5,'late')):
+                r,=[q for q in S if q['dataset']==d]; m,l,h,e=(float(r[q]) for q in ('mean','low','high','model')); assert min(lo,hi)<=l and h<=max(lo,hi),(k,d,l,h); line(U(l),y+dy,U(h),y+dy,c+',line width=.85pt'); line(U(e),y+dy-3.6,U(e),y+dy+3.6,'ink,line width=.9pt'); shape(U(m),y+dy,'o',c,2.3)
+    shape(216,7,'o','early',2.3); txt(222,7,SAME+'17 nights','west',8.7); shape(276,7,'o','late',2.3); txt(282,7,SAME+'79 nights','west',8.7); line(336,3.4,336,10.6,'ink,line width=.9pt'); txt(341,7,SAME+'Model','west',8.7)
     finish('S6')
 
 def formula():
@@ -475,56 +465,51 @@ def formula():
     X,Y=axes(250,156,152,132,-.5,7.5,0,2,[(0,r'\mathrm{LW}'),(1.15,'10^{-4}'),(3,'10^{-2}'),(5,'1'),(7,'10^{2}')],[0,(.5,'0.5'),1,(1.5,'1.5'),2],r'Regularization $\lambda$','')
     txt(222,90,'Mean absolute error (pp)',sz=9.3,style='rotate=90')
     line(X(-.5),Y(1.5),X(7.5),Y(1.5),'mid,densely dashed,line width=.64pt'); txt(X(-.3),Y(1.585),'Preset limit','west',8.7,'text=mid')
-    for p,m,c in (('shared','o','mid'),('own','d','ink')):
+    for p,open_ in (('shared',True),('own',False)):
         v={r['x']:float(r['y']) for r in rows if r['kind']=='error '+p}; assert set(v)==set(lam)
-        path([(X(i),Y(v[k])) for i,k in enumerate(lam) if i],c+',line width=.8pt')
-        for i,k in enumerate(lam): shape(X(i),Y(v[k]),m,c,2.45)
-    txt(X(4.85),Y(1.12),'Separate','east',8.7); txt(X(4.85),Y(1.02),'preprocessing','east',8.7); txt(X(5.2),Y(.17),'Shared preprocessing','center',8.7,'text=mid')
+        path([(X(i),Y(v[k])) for i,k in enumerate(lam) if i],'ink,'+('densely dashed,' if open_ else '')+'line width=.8pt')
+        for i,k in enumerate(lam): shape(X(i),Y(v[k]),'d','ink',2.1 if open_ else 2.45,open_)
+    txt(X(4.85),Y(1.12),'Separate','east',8.7); txt(X(4.85),Y(1.02),'preprocessing','east',8.7); txt(X(5.2),Y(.17),'Shared preprocessing','center',8.7)
     finish('S2')
 
 def tuning():
     """Fig. S4. Averaging versus joint decoding in three data sets, before and after tuning the joint decoder."""
     init(214)
     rows=data('tuning')
-    groups=[('Four talkers','four-talker',(('original','All trials'),('refit','Flat trials excluded'))),
-            ('Motor imagery','motor imagery',(('all','All trials'),('clean','Artifact trials excluded'))),
-            ('Two talkers','two-talker',(('own','Separate preprocessing'),('shared','Shared preprocessing')))]
-    def grey(lo,hi,x,y):
-        line(lo,y,hi,y,'mid!70!white,line width=.8pt'); [line(t,y-1.9,t,y+1.9,'mid!70!white,line width=.8pt') for t in (lo,hi)]; circle(x,y,2.2,'fill=white,draw=mid,line width=.8pt')
-    def blue(lo,hi,x,y):
-        line(lo,y,hi,y,'blue,line width=.95pt'); [line(t,y-2.2,t,y+2.2,'blue,line width=.95pt') for t in (lo,hi)]; circle(x,y,2.35,'fill=blue,draw=blue')
-    grey(156,170,163,8); txt(175,8,'Joint decoder not tuned','west',9.2); blue(286,300,293,8); txt(305,8,'Joint decoder tuned','west',9.2)
+    versions_=((('original','All trials'),('refit','Flat trials excluded')),(('all','All trials'),('clean','Artifact trials excluded')),(('own','Separate preprocessing'),('shared','Shared preprocessing')))
+    for x,open_,s in ((150,True,'Joint decoder not tuned'),(290,False,'Joint decoder tuned')):
+        for i,(_,_,_,m,c) in enumerate(SETS): shape(x+8.5*i,8,m,c,2.1 if open_ else 2.35,open_)
+        txt(x+24,8,s,'west',9.2)
     for k,(meas,title,note,x0,w,lo,hi,ticks) in enumerate((('error','Post-swap error','Joint minus averaging (pp)',118,160,-3,15,[-3,0,3,6,9,12,15]),('accuracy','Accuracy','Averaging minus joint (pp)',362,148,-6,6,[-6,-3,0,3,6]))):
         X=lambda z:x0+w*(z-lo)/(hi-lo)
         panel(x0-(4 if k else 116),25,'ab'[k]); txt(x0+w/2,25,title,sz=9.75)
         line(X(0),34,X(0),184,'mid!76!white,densely dashed,line width=.5pt'); path([(x0,184),(x0+w,184)],'line width=.57pt')
         for v in ticks: line(X(v),184,X(v),186.8); txt(X(v),193,f'${v}$',sz=8.5)
         txt(x0+w/2,206,note,sz=9.3)
-        for g,(name,d,V) in enumerate(groups):
+        for g,((name,d,_,mark_,c),V) in enumerate(zip(SETS,versions_)):
             y=41+49*g
             if not k: txt(1,y,r'\textbf{'+name+'}','west',9.2)
             if g: line(1 if not k else x0,y-8.5,x0+w+(74 if not k else 0),y-8.5,'light!60!white,line width=.4pt')
             for i,(v,l) in enumerate(V):
                 yy=y+13+13.5*i
                 if not k: txt(8,yy,l,'west',8.8)
-                for stage,fn,dy in (('untuned',grey,-2.6),('joint tuned',blue,2.6)):
-                    r,=[r for r in rows if (r['dataset'],r['version'],r['stage'],r['measure'])==(d,v,stage,meas)]; m,a,b=triples(r); assert lo<=a<=m<=b<=hi,(d,v,stage,a,b); fn(X(a),X(b),X(m),yy+dy)
-                    if stage=='joint tuned' and not k: txt(x0+w+6,yy,rf'\textbf{{{m:.2f}}} $[{a:.2f},{b:.2f}]$','west',8.6,'text=blue')
+                for stage,open_,dy in (('untuned',True,-2.6),('joint tuned',False,2.6)):
+                    r,=[r for r in rows if (r['dataset'],r['version'],r['stage'],r['measure'])==(d,v,stage,meas)]; m,a,b=triples(r); assert lo<=a<=m<=b<=hi,(d,v,stage,a,b); line(X(a),yy+dy,X(b),yy+dy,c+',line width=.75pt'); shape(X(m),yy+dy,mark_,c,2.1 if open_ else 2.35,open_)
+                    if stage=='joint tuned' and not k: txt(x0+w+6,yy,rf'\textbf{{{m:.2f}}} $[{a:.2f},{b:.2f}]$','west',8.6)
     finish('S4')
 
 def ridge():
     """Fig. S3. Changed choices and accuracy at every fixed penalty."""
     init(250)
     rows=data('ridge')
-    sets=[('four-talker','Four talkers'),('motor imagery','Motor imagery'),('two-talker','Two talkers')]
-    lims={(d,'changed'):(0,45,[0,15,30,45]) for d,_ in sets}|{('four-talker','accuracy'):(30,45,[30,35,40,45]),('motor imagery','accuracy'):(50,70,[50,60,70]),('two-talker','accuracy'):(50,65,[50,55,60,65])}
-    line(170,7,186,7,'blue,line width=1.1pt'); txt(191,7,'Joint decoding','west',9.2); line(280,7,296,7,'ink,densely dashed,line width=1.1pt'); txt(301,7,'Subset averaging','west',9.2)
-    for j,(d,l) in enumerate(sets):
+    lims={(d,'changed'):(0,45,[0,15,30,45]) for _,d,*_ in SETS}|{('four-talker','accuracy'):(30,45,[30,35,40,45]),('motor imagery','accuracy'):(50,70,[50,60,70]),('two-talker','accuracy'):(50,65,[50,55,60,65])}
+    line(164,7,180,7,'ink,line width=1.1pt'); txt(185,7,'Subset averaging','west',9.2); line(284,7,300,7,'ink,densely dashed,line width=1.1pt'); txt(305,7,'Joint decoding','west',9.2)
+    for j,(l,d,_,_,c) in enumerate(SETS):
         for i,(f,yl) in enumerate((('changed',r'Changed choices (\%)'),('accuracy',r'Accuracy (\%)'))):
             x0=34+171*j; y0=112+107*i; lo,hi,t=lims[d,f]; e=[(-6,'10^{-6}'),(-3,'10^{-3}'),(0,'1'),(3,'10^{3}')]
             X,Y=axes(x0,y0,128,76,-6.2,3.2,lo,hi,e,t,r'Regularization $\lambda$' if i else '',yl)
             if not i: txt(x0+64,26,l,sz=9.75); panel(x0-32,26,'abc'[j])
-            for m,st in (('joint','blue,line width=1.1pt'),('mean','ink,densely dashed,line width=1.1pt')):
+            for m,st in (('mean',c+',line width=1.1pt'),('joint',c+',densely dashed,line width=1.1pt')):
                 q=sorted((math.log10(float(r['ridge'])),float(r[f])) for r in rows if r['dataset']==d and r['method']==m); assert all(lo<=b<=hi for _,b in q),(d,f,m,min(b for _,b in q),max(b for _,b in q)); path([(X(p),Y(b)) for p,b in q],st)
     finish('S3')
 
