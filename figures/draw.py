@@ -278,45 +278,53 @@ def shape(x,y,kind,colour,size=2.3,open_=False):
     p=[(x,y-t),(x+t,y),(x,y+t),(x-t,y)] if kind=='d' else [(x-t,y-t),(x+t,y-t),(x+t,y+t),(x-t,y+t)]
     add(r'\draw['+st+'] '+' -- '.join(pt(*b) for b in p)+' -- cycle;')
 def fig2():
-    """(a) Uneven minus equal weights on the same subset scores, for the average swap and for the held-out worst swap of each person; blue ticks are the model. (b) Learned minus equal weights in fifths of swaps ordered by the extra weight on the replaced contacts, with the slope that the model gives from equal-weight scores. (c) That slope for each person against the slope recorded with arbitrary position weights."""
+    """(a) Other weights minus equal weights on the same subset scores, for the average swap and for the held-out worst swap of each person, below the rates under equal weights. (b) Learned minus equal weights in fifths of swaps ordered by the extra weight on the replaced contacts, with the slope that the model gives from equal-weight scores. (c) That slope for each person against the slope recorded with arbitrary position weights. Black ticks and lines are the model."""
     from statistics import stdev
-    init(166); t={16:2.13145,15:2.14479,9:2.30600}
+    init(166); t={16:2.13145,15:2.14479,9:2.30600}; dashed='mid!76!white,densely dashed,line width=.5pt'
     sets=[('Four talkers','four-talker','original','o','blue'),('Motor imagery','motor imagery','all','s','mid'),('Two talkers','two-talker','own','d','ink')]
     def inter(z): m=mean(z); h=t[len(z)]*stdev(z)/len(z)**.5; return m-h,m,m+h
-    # (a) every rule against equal weights
-    rows=data('worst_swaps'); kinds=['random, by layout','favoring some positions','learned']
-    panel(1,8,'a'); txt(120,8,'Changed choices',sz=9.6); x0,w=122,110; lo,hi=-2,5; X=lambda z:x0+w*(z-lo)/(hi-lo)
-    def rule(x,y,k):
-        if k==0: circle(x,y,2.15,'fill=white,draw=ink,line width=.8pt')
-        elif k==1: add(r'\draw[fill=white,draw=ink,line width=.8pt] '+pt(x-2.05,y-2.05)+' rectangle '+pt(x+2.05,y+2.05)+';')
-        else: add(r'\draw[fill=ink,draw=ink,line width=.4pt] '+' -- '.join(pt(*q) for q in ((x-2.9,y+2.2),(x+2.9,y+2.2),(x,y-2.9)))+' -- cycle;')
-    for k,(x,l) in enumerate(((6,'Random'),(51,'Random, favoring positions'),(164,'Learned'))): rule(x,22,k); txt(x+6,22,SAME+l,'west',8.7)
-    line(208.5,18.8,208.5,25.2,'blue,line width=1.15pt'); txt(212.5,22,SAME+'Model','west',8.7)
-    line(X(0),32,X(0),137,'mid!76!white,densely dashed,line width=.5pt'); path([(x0,137),(x0+w,137)],'line width=.57pt'); txt(93,36,r'Equal (\%)',sz=8.5)
-    for v in range(-2,6): line(X(v),137,X(v),139.8); txt(X(v),146,f'${v}$',sz=8.5)
-    txt(x0+w/2,160,'Uneven minus equal (pp)',sz=9.3)
-    for g,(name,d,v,*_) in enumerate(sets):
-        y=36+34.8*g; val={(int(r['person']),r['rule']):r for r in rows if (r['dataset'],r['version'])==(d,v)}; who=sorted({k[0] for k in val}); txt(1,y,r'\textbf{'+name+'}','west',9.2)
-        if g: line(1,y-5.4,x0+w,y-5.4,'light!60!white,line width=.4pt')
-        for i,(f,l) in enumerate((('changed','Average swap'),('cross_changed','Worst swap'))):
-            yy=y+9.6+13.4*i; txt(9,yy,l,'west',8.8); eq=[float(val[p,'equal'][f]) for p in who]; txt(93,yy,f'{mean(eq):.2f}',sz=8.7)
-            for k,r in enumerate(kinds):
-                a_,m,b_=inter([float(val[p,r][f])-e for p,e in zip(who,eq)]); assert lo<=a_<=b_<=hi,(d,f,r,a_,b_); q=yy+4.3*(k-1); line(X(a_),q,X(b_),q,'ink,line width=.85pt'); [line(X(u),q-1.6,X(u),q+1.6,'ink,line width=.85pt') for u in (a_,b_)]; rule(X(m),q,k)
-                if not i and k<2: z,=[float(r_['model']) for r_ in data('random_model') if (r_['dataset'],r_['version'],r_['rule'])==(d,v,r)]; line(X(z),q-2.9,X(z),q+2.9,'blue,line width=1.15pt')
-    # (b) the change follows the extra weight on the replaced contacts
-    fifth=data('fifths'); slope=data('learned'); panel(245,8,'b'); txt(325,8,'Cost of learned weights',sz=9.6)
-    X,Y=axes(275,137,100,104,-1.75,1.75,-3.4,2.8,[(-1.5,'-1.5'),0,(1.5,'1.5')],[-3,-2,-1,0,1,2],'Extra weight (pp)',''); txt(X(.22),Y(-2.9),'Lines: model','west',8.7); txt(252,85,'Learned minus equal (pp)',sz=9.3,style='rotate=90')
-    line(X(-1.75),Y(0),X(1.75),Y(0),'mid!76!white,densely dashed,line width=.5pt'); line(X(0),Y(-3.4),X(0),Y(2.8),'mid!76!white,densely dashed,line width=.5pt')
-    model={d:mean([float(r['slope_expected']) for r in slope if (r['dataset'],r['version'])==(d,v)]) for _,d,v,*_ in sets}; assert abs(model['motor imagery']-model['two-talker'])<.01
-    for d,c in (('four-talker','blue'),('motor imagery','ink')): line(X(-1.7),Y(-1.7*model[d]),X(1.7),Y(1.7*model[d]),c+',line width=.95pt')
-    for (name,d,v,m,c),dx in zip(sets,(0,-1.6,1.6)):
-        for q in range(1,6): u=[r for r in fifth if (r['dataset'],r['version'],r['fifth'])==(d,v,str(q))]; a_,b_,c_=inter([float(r['change']) for r in u]); x=X(mean([float(r['x']) for r in u]))+dx; line(x,Y(a_),x,Y(c_),c+',line width=.6pt'); shape(x,Y(b_),m,c,2.45)
-    # (c) the slope, person by person
-    panel(385,8,'c'); txt(461,8,'Slope for each person',sz=9.6); X,Y=axes(415,137,90,104,0,1.5,0,1.5,[0,(.5,'0.5'),1,(1.5,'1.5')],[0,(.5,'0.5'),1,(1.5,'1.5')],'Model slope',''); txt(391,85,'Recorded slope',sz=9.3,style='rotate=90'); line(X(0),Y(0),X(1.5),Y(1.5),'mid!76!white,densely dashed,line width=.6pt')
+    for x,(name,d,v,m,c) in zip((5,88,174),sets): shape(x,7,m,c,2.45); txt(x+6,7,SAME+name,'west',8.7)
+    line(252,3.6,252,10.4,'ink,line width=.9pt'); line(256,7,267,7,'ink,line width=.95pt'); txt(271,7,SAME+'Model','west',8.7)
+    # (a) every rule against equal weights, one row per dataset
+    panel(1,22,'a'); txt(128,22,'Random weights change more choices',sz=9.6); rows=data('worst_swaps'); model={(r['dataset'],r['version'],r['rule']):float(r['model']) for r in data('random_model')}
+    unit=16; rules=(('random, by layout',('Random',)),('favoring some positions',('Random, favoring','positions')),('learned',('Learned',)))
+    top=lambda g: 53.5+27.8*g
+    txt(1,46.5,r'\strut Equal (\%)','west',8.7)
+    for g,(_,label) in enumerate(rules):
+        for i,s in enumerate(label): txt(1,top(g)+13.4+9.4*(i-(len(label)-1)/2),r'\strut '+s,'west',8.7)
+        line(1,top(g)-.8,235,top(g)-.8,'light!60!white,line width=.4pt')
+    for x0,lo,hi,f,title in ((72,-1.5,2,'changed','Average swap'),(139,-1.5,4.5,'cross_changed','Worst swap')):
+        w=unit*(hi-lo); X=lambda z: x0+unit*(z-lo); txt(x0+w/2,35,title,sz=8.9); line(X(0),top(0),X(0),137,dashed); line(x0,137,x0+w,137,'line width=.57pt')
+        for v in range(-1,int(hi)+1): line(X(v),137,X(v),139.8); txt(X(v),146,f'${v}$',sz=8.5)
+        for j,(name,d,v,m,c) in enumerate(sets):
+            val={(int(r['person']),r['rule']):float(r[f]) for r in rows if (r['dataset'],r['version'])==(d,v)}; who=sorted({p for p,_ in val}); u=x0+w/2+26*(j-1)-10.5
+            shape(u,46.5,m,c,2.1); txt(u+4,46.5,r'\strut '+f"{mean(val[p,'equal'] for p in who):.1f}",'west',8.7)
+            for g,(rule,_) in enumerate(rules):
+                a_,b_,c_=inter([val[p,rule]-val[p,'equal'] for p in who]); assert lo<=a_ and c_<=hi; q=top(g)+6+7.4*j; line(X(a_),q,X(c_),q,c+',line width=.75pt')
+                if f=='changed' and rule!='learned': z=model[d,v,rule]; line(X(z),q-3.5,X(z),q+3.5,'ink,line width=.9pt')
+                shape(X(b_),q,m,c,2.3)
+    txt(153,160,'More changed choices than equal weights (pp)',sz=9.3)
+    # (b) the change follows the extra weight on the replaced contacts, one plot per dataset
+    fifth=data('fifths'); slope=data('learned'); panel(241,22,'b'); txt(333,22,'Learned weights move the risk',sz=9.6); txt(246,90,'Learned minus equal (pp)',sz=9.3,style='rotate=90')
+    Y=lambda z: 137-94*(z+3)/5.5
     for i,(name,d,v,m,c) in enumerate(sets):
-        for r in slope:
-            if (r['dataset'],r['version'])==(d,v): shape(X(float(r['slope_expected'])),Y(float(r['slope_arbitrary'])),m,c,2.1)
-        x=(258,342,432)[i]; shape(x,22,m,c,2.45); txt(x+6,22,SAME+name,'west',8.7)
+        x0=267+46*i; X=lambda z: x0+40*(z+1.75)/3.5; k=mean(float(r['slope_expected']) for r in slope if (r['dataset'],r['version'])==(d,v))
+        line(x0,137,x0+40,137,'line width=.57pt'); line(x0,Y(0),x0+40,Y(0),dashed); line(X(0),43,X(0),137,dashed)
+        for z in (-1,0,1): line(X(z),137,X(z),139.8); txt(X(z),146,f'${z}$',sz=8.5)
+        if not i:
+            line(x0,43,x0,137,'line width=.57pt')
+            for z in (-3,-2,-1,0,1,2): line(x0-2.7,Y(z),x0,Y(z)); txt(x0-5,Y(z),f'${z}$','east',8.5)
+        line(X(-1.7),Y(-1.7*k),X(1.7),Y(1.7*k),'ink,line width=.95pt'); txt(x0+20,35,f'slope {k:.2f}',sz=8.6)
+        for q in range(1,6): u=[r for r in fifth if (r['dataset'],r['version'],r['fifth'])==(d,v,str(q))]; a_,b_,c_=inter([float(r['change']) for r in u]); x=X(mean([float(r['x']) for r in u])); assert -3<=a_ and c_<=2.5; line(x,Y(a_),x,Y(c_),c+',line width=.75pt'); shape(x,Y(b_),m,c,2.3)
+    txt(333,160,'Extra weight of replaced contacts (pp)',sz=9.3)
+    # (c) the slope, person by person
+    def corr(u,v): U,V=mean(u),mean(v); return sum((x-U)*(y-V) for x,y in zip(u,v))/(sum((x-U)**2 for x in u)*sum((y-V)**2 for y in v))**.5
+    panel(406,22,'c'); txt(466,22,'Slope of each person',sz=9.6); X,Y=axes(436,137,70,94,0,1.5,0,1.5,[0,(.5,'0.5'),1,(1.5,'1.5')],[0,(.5,'0.5'),1,(1.5,'1.5')],'Model slope',''); txt(412,90,'Recorded slope',sz=9.3,style='rotate=90'); line(X(0),Y(0),X(1.5),Y(1.5),'ink,line width=.95pt')
+    txt(420.5,35,r'\strut $r$','west',8.8)
+    for i,(name,d,v,m,c) in enumerate(sets):
+        q=[(float(r['slope_expected']),float(r['slope_arbitrary'])) for r in slope if (r['dataset'],r['version'])==(d,v)]
+        for x,y in q: shape(X(x),Y(y),m,c,2.1)
+        shape(434+27.5*i,35,m,c,2.1); txt(438+27.5*i,35,r'\strut '+f'{corr(*zip(*q)):.2f}','west',8.6)
     finish(2)
 
 def fig3():
