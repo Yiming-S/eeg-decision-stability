@@ -38,3 +38,5 @@ folder,file,fixed,note,sha256
 2026-12-25-score-smoothing-noise-weights,shared.py,2026-12-25 00:19,,192ee28c99c90a4be0080522069bb9a922dc3cf93dadcb96b77aed879624bcc2
 2026-12-25-score-smoothing-noise-weights,score_smoothing.py,2026-12-25 00:19,,ac973336bbdb29ddce67b968ddaebfbfb8b6877cf1759ab6d4fe43be30601353
 2026-12-25-score-smoothing-noise-weights,noise_weights.py,2026-12-25 00:19,,364d6a636fdc425392ecf296ce63e9c98f928aac910b04a78168fa4168ca676d
+2026-12-25-worst-swap-model,protocol.zh-CN.md,2026-12-25 13:51,,245dd503ca7a8476e4eb3aff048465f48b7d7d9c903283c9617f71794d2b9571
+2026-12-25-worst-swap-model,worst_swap.py,2026-12-25 13:51,,eb0815e4e8ba29e9f44dd455f6eefd5ba3836d1cfc25edffc29027c6e6a73083
