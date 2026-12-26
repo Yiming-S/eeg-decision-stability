@@ -40,3 +40,7 @@ folder,file,fixed,note,sha256
 2026-12-25-score-smoothing-noise-weights,noise_weights.py,2026-12-25 00:19,,364d6a636fdc425392ecf296ce63e9c98f928aac910b04a78168fa4168ca676d
 2026-12-25-worst-swap-model,protocol.zh-CN.md,2026-12-25 13:51,,245dd503ca7a8476e4eb3aff048465f48b7d7d9c903283c9617f71794d2b9571
 2026-12-25-worst-swap-model,worst_swap.py,2026-12-25 13:51,,eb0815e4e8ba29e9f44dd455f6eefd5ba3836d1cfc25edffc29027c6e6a73083
+2026-12-25-worst-swap-own-correlation,protocol.zh-CN.md,2026-12-25 18:07,,e16e96ffa50c7d9ca5b1ff1bcdd3f0c6c038dbc3087700de7967cec6733c8122
+2026-12-25-worst-swap-own-correlation,own_correlation.py,2026-12-25 18:07,,79551af0440839d7c995b107ddb70c21e603964fc8dbec683cb67fc0efe5da13
+2026-12-25-one-pair-replaced,protocol.zh-CN.md,2026-12-25 19:56,,6b563b4121f062f19fd7aedb13100621ec1e516049d584d36b8993312f46cbf9
+2026-12-25-one-pair-replaced,one_pair.py,2026-12-25 19:56,,7175248944300ee2fe0a23f781369c76695cddef3d52b30409a25cdd091b96bd

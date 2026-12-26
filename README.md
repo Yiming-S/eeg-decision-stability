@@ -20,8 +20,8 @@ Author: Yiming Shen, University of Massachusetts Boston
 | Test 6 (V-A, V-D) | `2026-12-23-new-listeners` |
 | Agreed return (V-D) | `2026-12-24-return-when-agreed` |
 | Test 7 (V-D) | `2026-12-24-overlapping-windows` |
-| Further analyses (S11) | `2026-12-24-smoothing-dropout-sensitivity`, `2026-12-25-score-smoothing-noise-weights` |
-| Model values for the worst swap (S10.7) | `2026-12-25-worst-swap-model` |
+| Further analyses (S11) | `2026-12-24-smoothing-dropout-sensitivity`, `2026-12-25-score-smoothing-noise-weights`, `2026-12-25-one-pair-replaced` |
+| Model values for the worst swap (S10.7) | `2026-12-25-worst-swap-model`, `2026-12-25-worst-swap-own-correlation` |
 
 The programs are unchanged copies. They need the public recordings cited in the article, which are not included, and their paths have to be adapted. The protocols are available from the author.
 
