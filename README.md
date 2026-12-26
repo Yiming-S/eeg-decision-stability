@@ -23,6 +23,17 @@ Author: Yiming Shen, University of Massachusetts Boston
 | Further analyses (S11) | `2026-12-24-smoothing-dropout-sensitivity`, `2026-12-25-score-smoothing-noise-weights`, `2026-12-25-one-pair-replaced` |
 | Model values for the worst swap (S10.7) | `2026-12-25-worst-swap-model`, `2026-12-25-worst-swap-own-correlation` |
 
+**Reading Table S36 (overlapping windows)**
+
+In the two comparisons below, [overlap.py](programs/2026-12-24-overlapping-windows/overlap.py) downweights pairs that joined at the most recent layout change. It halves a subset's weight once for each new pair it contains, then normalizes the subset weights to sum to one within each layout.
+
+| Original output label | Table S36 row | Equal-weight reference |
+|---|---|---|
+| `new arrivals half` | New arrivals half, immediate return | All eligible pairs return immediately |
+| `spares half` | New arrivals half, five in use | At most five pairs in use |
+
+The overlapping-window replay did not test persistent half weight for pairs outside the initial layout. The primary comparison in test 7 (Table S35) used equal weights for both agreed and immediate return.
+
 The programs are unchanged copies. They need the public recordings cited in the article, which are not included, and their paths have to be adapted. The protocols are available from the author.
 
 License: GPL-3.0-only
