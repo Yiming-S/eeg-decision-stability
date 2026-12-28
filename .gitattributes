@@ -2,3 +2,5 @@
 /checksums.csv text eol=lf
 /programs/**/*.py text eol=lf
 /programs/**/*.md text eol=lf
+/data/slopes/*.csv text eol=lf
+/data/slopes/SHA256SUMS text eol=lf

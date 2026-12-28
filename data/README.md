@@ -34,7 +34,7 @@ Table II reports **random minus equal**, +1.59 pp (95% CI +0.88 to +2.30). The â
 
 Use the two-talker rows with `version=own` (15 listeners) and the motor imagery rows with `version=all` (9 participants). The four-talker data informed the design of this test and are excluded from it.
 
-- **Figure 2c.** Average `slope_expected` and `slope_arbitrary` separately within each dataset. Both datasets give a predicted slope of 0.59 and an observed slope of 0.58 to two decimal places. The observed slope here uses assigned position weights. The column `slope_learned` describes a different comparison.
+- **Figure 2c.** Run `python3 verify_slopes.py` from the repository root to reconstruct both slopes from [score moments, position weights and counts of changed decisions](slopes/README.md). For a shorter check, `verify_results.py` averages the archived `slope_expected` and `slope_arbitrary` columns separately within each dataset. Both datasets give 0.59 predicted and 0.58 observed to two decimal places. The column `slope_learned` describes a different comparison.
 - **Table II.** For each person, subtract `changed_worst_equal` from `changed_worst_learned`. The mean difference is +0.26 pp (95% CI âˆ’0.51 to +1.03).
 
 For the slopes, each subset divides its weight equally among its electrode pairs. Average the weight share of the outgoing pairs in the old layout and the incoming pairs in the new one. Subtract the share under equal weights to obtain the extra weight. A slope of 0.59 means that one extra percentage point of weight predicts a 0.59 percentage point increase in the decision change rate, to first order.

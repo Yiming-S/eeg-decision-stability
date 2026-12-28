@@ -34,17 +34,20 @@ Both theorems compare fixed linear rules for combining subset scores. They assum
 | Predicted from equal-weight scores | **0.59** | **0.59** |
 | Observed with assigned position weights | **0.58** | **0.58** |
 
-These are group means. At the individual level, the predicted and observed slopes agreed closely only in motor imagery.
+These are group means. At the individual level, the predicted and observed slopes agreed closely only in motor imagery. [Reconstruct Figure 2c from score moments and change counts](data/slopes/README.md).
 
 ## Check the results
 
-From the repository root, run the following command with Python 3.8 or later.
+Both checks run offline with Python 3.8 or later and its standard library. Run them from the repository root.
 
 ```bash
+python3 verify_slopes.py
 python3 verify_results.py
 ```
 
-The [verification script](verify_results.py) uses only the Python standard library. It recomputes the group means and 95% intervals from the [test 1 summaries](figures/data/learned.csv) and [52 anonymous listener summaries](data/test6_listeners.csv). You can run it offline without recordings, a GPU or LaTeX.
+**Figure 2c.** [verify_slopes.py](verify_slopes.py) computes the prediction from the mean target lead and five score covariances per participant. It computes the observed slope separately from assigned weights and counts of changed decisions. Only then does it check all 24 pairs of slopes against the figure data. Run `python3 verify_slopes.py --inputs-only` to use just the [three input tables](data/slopes/README.md).
+
+**Worst swaps.** [verify_results.py](verify_results.py) recomputes the group means and 95% intervals from the [test 1 summaries](figures/data/learned.csv) and [52 anonymous listener summaries](data/test6_listeners.csv).
 
 | Held-out worst swap, two pairs replaced | Difference in decision change rate | 95% CI |
 |---|---:|---:|
@@ -76,7 +79,7 @@ All analyses were offline. The five task datasets contributed 92 participant rec
 
 [All programs by research question](programs/README.md) · [Table S36 output labels](programs/recovery/overlapping-windows/README.md)
 
-Each test's protocol, program and criteria were fixed before its mean effects were seen. [checksums.csv](checksums.csv) lists the original SHA-256 values and times (author's clock). The protocols are available from the author. The verification script and listener summary were added after submission.
+Each test's protocol, program and criteria were fixed before its mean effects were seen. [checksums.csv](checksums.csv) lists the original SHA-256 values and times (author's clock). The protocols are available from the author. The verification scripts, slope inputs and listener summary were added after submission.
 
 ## Run it
 
