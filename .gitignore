@@ -1,0 +1,4 @@
+figures/*.aux
+figures/*.log
+figures/*.pdf
+figures/*.tex

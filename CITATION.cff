@@ -5,6 +5,8 @@ type: software
 authors:
   - family-names: Shen
     given-names: Yiming
+    affiliation: "University of Massachusetts Boston"
+    orcid: "https://orcid.org/0009-0004-6282-3755"
 version: 1.0.0
 license: GPL-3.0-only
 repository-code: "https://github.com/Yiming-S/eeg-decision-stability"
