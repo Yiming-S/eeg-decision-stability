@@ -2,6 +2,8 @@
 
 **An EEG decoder can overturn a correct decision when an electrode fails or recovers, even on the same stretch of signal. Which simple rules help, and when are they not needed?**
 
+[Check the results](#check-the-results) · [The two theorems](#what-the-two-theorems-say) · [Program guide](programs/README.md)
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/overview-dark.svg">
   <img src="figures/overview.svg" width="880" alt="The same EEG window is decoded twice. With the first set of electrodes the decoder chooses talker A, which is correct. After two of the eight electrode pairs fail and two spare pairs take over, it chooses talker C, which is wrong.">
@@ -11,58 +13,80 @@
 
 The decision can be which talker a person listens to, or which movement a person imagines. Even with the averaging described below, replacing two pairs changed 16% to 24% of the decisions in three public datasets.
 
-This repository holds the main programs and the figure data of the article *Stability of EEG Decoder Decisions When Electrodes Fail and Recover* by [Yiming Shen](https://orcid.org/0009-0004-6282-3755), University of Massachusetts Boston (not published yet).
+This repository accompanies the manuscript *Stability of EEG Decoder Decisions When Electrodes Fail and Recover* by [Yiming Shen](https://orcid.org/0009-0004-6282-3755), University of Massachusetts Boston.
 
 ## The idea
 
-A layout of electrodes contains many small subsets. Each subset has its own decoder, and the device takes a weighted average of their scores. When an electrode fails, every subset without it keeps its score, so part of the evidence stays in place. Two questions remain: how should the subsets be weighted, and when should an electrode that works again return?
+In the example above, eight working pairs give 70 subsets of four pairs each. Each subset's decoder scores every talker. The device selects the talker with the highest weighted average. When two pairs are replaced, 15 subsets keep exactly the same scores. How much weight should each subset carry?
+
+## What the two theorems say
+
+Both theorems compare fixed linear rules for combining subset scores. They assume that a given subset produces the same scores in every layout that contains it. The weights can vary by layout, but they sum to one and stay fixed across candidates and time windows.
+
+**Theorem 1 · Scores.** If the subset scores have finite means, equal weights minimize both the worst and the average expected loss from a change in scores. This holds for any convex loss, over all swaps and all ways of numbering the pairs.
+
+**Theorem 2 · Decisions.** Even a small score change can put a different talker first. Under the paper's Gaussian model, equal weights minimize the largest probability of a change in the winner across all swaps. The model treats positions as interchangeable and gives candidates independent noise of equal variance. The result holds for any number of candidates, whichever one leads.
+
+**Which swaps become riskier?** Proposition 1 predicts that small departures from equal weighting shift risk toward swaps involving the pairs given more weight. For each of the two datasets in test 1, the model predicted that one extra percentage point of weight on the swapped pairs would raise the chance of a decision change by **0.59 percentage points**. The observed increase was **0.58**.
+
+| Risk slope (Figure 2c) | Two talkers | Motor imagery |
+|---|---:|---:|
+| Predicted from equal-weight scores | **0.59** | **0.59** |
+| Observed with assigned position weights | **0.58** | **0.58** |
+
+These are group means. At the individual level, the predicted and observed slopes agreed closely only in motor imagery.
+
+## Check the results
+
+From the repository root, run the following command with Python 3.8 or later.
+
+```bash
+python3 verify_results.py
+```
+
+The [verification script](verify_results.py) uses only the Python standard library. It recomputes the group means and 95% intervals from the [test 1 summaries](figures/data/learned.csv) and [52 anonymous listener summaries](data/test6_listeners.csv). You can run it offline without recordings, a GPU or LaTeX.
+
+| Held-out worst swap, two pairs replaced | Difference in decision change rate | 95% CI |
+|---|---:|---:|
+| Test 1 · Learned minus equal weights | +0.26 pp | −0.51 to +1.03 |
+| Test 6 · Random minus equal weights | **+1.59 pp** | **+0.88 to +2.30** |
+
+The outcome is how often the decision changes, whether or not it was correct. Positive differences mean fewer changes with equal weights. In test 6, **39 of 52 listeners** had fewer changes (12 of 16 with four talkers and 27 of 36 with two). The two datasets carry equal weight. Test 1 used two other datasets and found no statistically significant difference between learned and equal weights on this measure.
+
+[How to read the data, reproduce the intervals and compare Tables II and S33](data/README.md)
 
 ## What the article shows
 
-- **Equal weights guard against the worst case if no electrode is known to be better.** This is proved for fixed weights under a Gaussian model in which all electrode positions are alike and the noise is independent and equal across the choices. In 52 listeners, equal weights changed 1.59 percentage points fewer decisions than random weights in the worst replacement of two pairs (held-out EEG, 95% CI 0.88 to 2.30). Against learned weights, in two other datasets, the test was inconclusive.
-- **Averaging was steadier than one decoder for the whole layout in two of three tasks.** In exploratory analyses of single windows, two per task, it changed 3.8 and 1.6 points fewer decisions for two talkers and 7.5 and 8.4 in motor imagery, where accuracy seemed about 2 points lower. For four talkers the result was inconclusive.
-- **With overlapping windows, almost all output switches come from new EEG.** Per night, new EEG caused over 1,000 and layout changes less than one. Smoothing the scores with a time constant of a quarter window removed 78% (two talkers) and 59% (motor imagery) of the switches from new EEG (exploratory, fixed target). Returning an electrode only when both layouts agree, instead of at once, saved about 0.2 without smoothing and little after it. How fast a smoothed decoder follows a new target is untested.
+- **Averaging and accuracy.** In exploratory single-window comparisons, averaging changed fewer decisions than a joint decoder in two of three tasks. The reductions were 3.8 and 1.6 percentage points for two talkers and 7.5 and 8.4 for motor imagery across the two analyses. Motor imagery accuracy was about two points lower in the primary analysis. The four-talker comparison was inconclusive.
+- **Recovery and smoothing.** With overlapping windows, most switches came from new EEG. In exploratory replays with a fixed target, exponential smoothing with a time constant of one quarter of a window cut these switches by 78% for two talkers and 59% for motor imagery. Waiting for the two layouts to agree before restoring a pair saved about 0.2 switches per night without smoothing. After smoothing, the largest estimated additional saving was 0.032 per night. The delay in following a new target remains untested.
 
-Everything was computed offline: 92 participant records from five public datasets, with electrode failures recorded in other people over 17 and 79 nights.
+All analyses were offline. The five task datasets contributed 92 participant records. The failure traces came from other people over two series of 17 and 79 nights.
 
 ## The seven tests
 
-| Test | Question | Program | Section |
-|:-:|---|---|:-:|
-| 1 | Are learned weights better? | [learned-weights-worst-swap](programs/2026-12-23-learned-weights-worst-swap) | V‑B |
-| 2 | Do uneven weights pay if something is known about the contacts? | [reliability-weights](programs/2026-12-23-reliability-weights) | V‑C |
-| 3 | What happens under recorded failures (17 nights)? | [real-nights](programs/2026-12-23-real-nights) | V‑C |
-| 4 | When should a recovered pair return? | [when-to-change](programs/2026-12-23-when-to-change) | V‑D |
-| 5 | Do the rules hold in other nights (79 nights)? | [home-nights](programs/2026-12-23-home-nights) | V‑C,&nbsp;V‑D |
-| 6 | Do the rules hold in two additional datasets? | [new-listeners](programs/2026-12-23-new-listeners) | V‑A,&nbsp;V‑D |
-| 7 | Does a return on agreement help if windows overlap? | [overlapping-windows](programs/2026-12-24-overlapping-windows) | V‑D |
+| Test | Question | Section |
+|:-:|---|:-:|
+| 1 | [Do learned weights protect the worst swap?](programs/2026-12-23-learned-weights-worst-swap/run.py) | V‑B |
+| 2 | [How should a decoder weight spare pairs?](programs/2026-12-23-reliability-weights/run.py) | V‑C |
+| 3 | [What happens when we replay failures from 17 nights?](programs/2026-12-23-real-nights/replay.py) | V‑C |
+| 4 | [When should a recovered pair return?](programs/2026-12-23-when-to-change/waiting.py) | V‑D |
+| 5 | [Do the rules hold over 79 nights at home?](programs/2026-12-23-home-nights/home.py) | V‑C, V‑D |
+| 6 | [Do the findings hold in two additional datasets?](programs/2026-12-23-new-listeners/listeners.py) | V‑A, V‑D |
+| 7 | [Does waiting for agreement help when windows overlap?](programs/2026-12-24-overlapping-windows/overlap.py) | V‑D |
 
-Each test's protocol, program and criteria were fixed before its mean effects were seen. [checksums.csv](checksums.csv) lists the SHA-256 values and times (author's clock). The protocols are available from the author.
+[All programs by research question](programs/README.md) · [Table S36 output labels](programs/2026-12-24-overlapping-windows/README.md)
 
-<details>
-<summary><b>Model checks and further analyses</b></summary>
-
-| Question | Program | Section |
-|---|---|:-:|
-| How often do choices change, given the size of the score change? | [bci2a-decision-stability](programs/2026-12-22-bci2a-decision-stability), [earsaad-formula-test](programs/2026-12-22-earsaad-formula-test) | S8, S9.5 |
-| Is averaging steadier than a tuned joint decoder? | [nemar-joint-tuning](programs/2026-12-22-nemar-joint-tuning), [bci2a-joint-tuning](programs/2026-12-22-bci2a-joint-tuning), [earsaad-joint-tuning](programs/2026-12-22-earsaad-joint-tuning) | V‑F, S9 |
-| What does the model give for the worst swap? | [worst-swap-model](programs/2026-12-25-worst-swap-model), [worst-swap-own-correlation](programs/2026-12-25-worst-swap-own-correlation) | S10.7 |
-| What does a return on agreement save in single windows? | [return-when-agreed](programs/2026-12-24-return-when-agreed) | V‑D, S10.14 |
-| What changes with a held output, one decoder for all layouts, unsplit recordings or unequal noise? | [smoothing-dropout-sensitivity](programs/2026-12-24-smoothing-dropout-sensitivity) | S11.1–S11.4 |
-| What changes with smoothed scores, weights that follow the noise, or both methods tuned? | [score-smoothing-noise-weights](programs/2026-12-25-score-smoothing-noise-weights) | S11.5–S11.7 |
-| What if only one pair is replaced? | [one-pair-replaced](programs/2026-12-25-one-pair-replaced) | S11.7 |
-
-</details>
+Each test's protocol, program and criteria were fixed before its mean effects were seen. [checksums.csv](checksums.csv) lists the original SHA-256 values and times (author's clock). The protocols are available from the author. The verification script and listener summary were added after submission.
 
 ## Run it
 
-This redraws the ten figures from `figures/data` (Python 3 and LaTeX with TikZ and newtx):
+To redraw the ten figures from [figure data](figures/data), use Python 3 and LaTeX with TikZ and newtx.
 
 ```bash
 python3 figures/draw.py
 ```
 
-The analysis programs also need the public recordings and stored files from earlier runs. Neither is included, and the paths have to be adapted.
+The original [analysis programs](programs/README.md) require the public recordings, files from earlier runs and local path settings. The recordings and intermediate files are separate from the summaries used for verification.
 
 <details>
 <summary><b>Public recordings</b></summary>
