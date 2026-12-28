@@ -4,7 +4,7 @@ Run `python3 verify_results.py` from the repository root. The script checks the 
 
 ## Test 6 · Worst swap in 52 listeners
 
-[Download the listener table](test6_listeners.csv) · [Original analysis](../programs/2026-12-23-new-listeners/listeners.py)
+[Download the listener table](test6_listeners.csv) · [Original analysis](../programs/validation/52-listeners/listeners.py)
 
 For each listener and weighting rule, the analysis found the two-pair replacement that changed the most decisions on one half of the EEG windows. It measured that replacement on the other half, then exchanged the halves. The rates average both directions over 1,000 splits. Each rule could select a different worst swap.
 
@@ -30,7 +30,7 @@ Table II reports **random minus equal**, +1.59 pp (95% CI +0.88 to +2.30). The �
 
 ## Test 1 · Weighting and risk
 
-[Participant summaries](../figures/data/learned.csv) · [Original analysis](../programs/2026-12-23-learned-weights-worst-swap/run.py)
+[Participant summaries](../figures/data/learned.csv) · [Original analysis](../programs/weighting/learned-weights/run.py)
 
 Use the two-talker rows with `version=own` (15 listeners) and the motor imagery rows with `version=all` (9 participants). The four-talker data informed the design of this test and are excluded from it.
 

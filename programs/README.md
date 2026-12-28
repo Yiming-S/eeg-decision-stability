@@ -1,43 +1,52 @@
-# EEG analyses by question
+# EEG analysis programs
 
-For the numbers in the paper, start with [the summary tables and verification script](../data/README.md). For the original analysis code, follow the question below. The dated paths are part of the [checksum record](../checksums.csv). Several programs also look up earlier inputs by those paths.
+To check the reported numbers, start with the [participant summaries](../data/README.md) and run `python3 verify_results.py` from the repository root. To work with the original scripts, [restore the original folders](#restore-the-original-folders) first.
+
+## Find an analysis
+
+| Topic | Question | Programs |
+|---|---|---|
+| [Decision model](decision-model/) | How often does a score change alter the decision? | [Motor imagery](decision-model/bci-iv-2a/run.py) · [Two talkers](decision-model/ear-saad/run.py) · [Probability calculation](decision-model/ear-saad/core.py) |
+| | How does the predicted worst swap depend on score correlation? | [Shared correlation](decision-model/shared-correlation/worst_swap.py) · [Correlation for each swap](decision-model/swap-specific-correlation/own_correlation.py) |
+| [Decoder comparisons](decoder-comparisons/) | How does subset averaging compare with a tuned joint decoder? | [Four talkers](decoder-comparisons/nemar/run.py) · [Two talkers](decoder-comparisons/ear-saad/run.py) · [Motor imagery](decoder-comparisons/bci-iv-2a/run.py) |
+| | What changes when only one pair is replaced? | [Single-pair swaps](decoder-comparisons/single-pair-swap/one_pair.py) |
+| [Weighting](weighting/) | Can training data, failure rates or spare locations guide weighting? | [Learned weights](weighting/learned-weights/run.py) · [Reliability and spares](weighting/reliability-and-spares/run.py) |
+| [Recovery](recovery/) | When should a recovered pair rejoin the decoder? | [Delayed return](recovery/delayed-return/waiting.py) · [Agreed return](recovery/agreed-return/agree.py) · [Overlapping windows](recovery/overlapping-windows/overlap.py) |
+| [Validation](validation/) | How do the rules perform under recorded electrode failures? | [Extract failures](validation/ceegrid-17-nights/nights.py) · [Replay 17 nights](validation/ceegrid-17-nights/replay.py) · [Replay 79 nights](validation/eesm19-79-nights/home.py) |
+| | Do the findings hold in two additional listening datasets? | [52 listeners](validation/52-listeners/listeners.py) · [Listener summaries](../data/test6_listeners.csv) |
+| [Sensitivity](sensitivity/) | How do decoder design, data splits and model assumptions affect the results? | [Held output](sensitivity/decoder-and-model-checks/smoothing.py) · [Missing pairs](sensitivity/decoder-and-model-checks/dropout.py) · [Whole recordings](sensitivity/decoder-and-model-checks/halves.py) · [Model assumptions](sensitivity/decoder-and-model-checks/sensitivity.py) · [Shared routines](sensitivity/decoder-and-model-checks/shared.py) |
+| | What changes with exponential smoothing or weights based on noise? | [Score smoothing](sensitivity/smoothing-and-weighting/score_smoothing.py) · [Noise weighting and tuning](sensitivity/smoothing-and-weighting/noise_weights.py) · [Shared routines](sensitivity/smoothing-and-weighting/shared.py) |
 
 ## The seven prespecified tests
 
-| Test | Question | Analysis code | Supplement |
-|---:|---|---|---|
-| 1 | What happens when heavily weighted electrodes fail? | [Learned weights and the worst swap](2026-12-23-learned-weights-worst-swap/run.py) | S10.8 |
-| 2 | Can known failure rates or spare locations guide weighting? | [Reliability and spare pairs](2026-12-23-reliability-weights/run.py) | S10.9 |
-| 3 | How often do contacts fail overnight? | [Extract failures from 17 nights](2026-12-23-real-nights/nights.py) · [Replay the failures](2026-12-23-real-nights/replay.py) | S10.10 |
-| 4 | When should a recovered pair rejoin the decoder? | [Compare return policies](2026-12-23-when-to-change/waiting.py) | S10.11 |
-| 5 | Do the results hold during sleep at home? | [Replay 79 nights](2026-12-23-home-nights/home.py) | S10.12 |
-| 6 | Do the rules hold in two additional listening datasets? | [Evaluate 52 listeners](2026-12-23-new-listeners/listeners.py) · [Listener summaries](../data/test6_listeners.csv) | S10.13 |
-| 7 | Does waiting for agreement help with overlapping windows? | [Overlapping windows](2026-12-24-overlapping-windows/overlap.py) · [How to read Tables S35 and S36](2026-12-24-overlapping-windows/README.md) | S10.15 |
+| Test | Analysis | Supplement |
+|---:|---|---|
+| 1 | [Learned weights and the worst swap](weighting/learned-weights/run.py) | S10.8 |
+| 2 | [Reliability and spare pairs](weighting/reliability-and-spares/run.py) | S10.9 |
+| 3 | [Failures recorded over 17 nights](validation/ceegrid-17-nights/replay.py) | S10.10 |
+| 4 | [Delayed return](recovery/delayed-return/waiting.py) | S10.11 |
+| 5 | [Failures recorded over 79 nights at home](validation/eesm19-79-nights/home.py) | S10.12 |
+| 6 | [Two additional listener datasets](validation/52-listeners/listeners.py) | S10.13 |
+| 7 | [Overlapping windows](recovery/overlapping-windows/overlap.py) · [Output labels for Tables S35 and S36](recovery/overlapping-windows/README.md) | S10.15 |
 
-## From scores to decisions
+## Restore the original folders
 
-- **How often does the winner change?** [Motor imagery](2026-12-22-bci2a-decision-stability/run.py) · [Two-talker attention](2026-12-22-earsaad-formula-test/run.py) · [Probability calculation](2026-12-22-earsaad-formula-test/core.py)
-- **Can the model predict the worst swap?** [Common score correlation](2026-12-25-worst-swap-model/worst_swap.py) · [Correlation for each swap](2026-12-25-worst-swap-own-correlation/own_correlation.py)
-- **Does the split between windows matter?** [Keep whole recordings together](2026-12-24-smoothing-dropout-sensitivity/halves.py)
-- **What if electrodes have different noise levels or candidates are correlated?** [Model assumptions](2026-12-24-smoothing-dropout-sensitivity/sensitivity.py)
+Several scripts use dated folder names to find one another. Each row of [paths.csv](paths.csv) pairs the `original_folder` recorded in [checksums.csv](../checksums.csv) with its `public_folder` relative to this directory. The script names and contents are unchanged.
 
-## Decoder comparisons
+From the repository root, use Python 3.8 or later. The [restoration script](../restore_paths.py) uses only the standard library.
 
-- **Subset averaging versus a tuned joint decoder.** [Four talkers](2026-12-22-nemar-joint-tuning/run.py) · [Two talkers](2026-12-22-earsaad-joint-tuning/run.py) · [Motor imagery](2026-12-22-bci2a-joint-tuning/run.py)
-- **One decoder for all layouts.** [Train with missing pairs](2026-12-24-smoothing-dropout-sensitivity/dropout.py)
-- **One pair replaced.** [Compare tuned decoders](2026-12-25-one-pair-replaced/one_pair.py)
-- **Weighting by noise measured in each window.** [Noise estimates and tuned comparisons](2026-12-25-score-smoothing-noise-weights/noise_weights.py)
+```bash
+python3 restore_paths.py --check
+python3 restore_paths.py ../original-programs
+```
 
-## Recovery and smoothing
+The first command checks the original manifest and the SHA-256 digests of all 26 scripts without writing files. The second repeats those checks, copies the scripts and the Table S36 note into 18 dated folders, and verifies each copy. Choose a new destination whose parent exists. The script refuses to overwrite an existing path.
 
-- **Return only when both layouts agree.** [Single-window decisions](2026-12-24-return-when-agreed/agree.py)
-- **Wait for repeated decisions.** [Holding the output](2026-12-24-smoothing-dropout-sensitivity/smoothing.py)
-- **Average scores over time.** [Exponential smoothing and shorter windows](2026-12-25-score-smoothing-noise-weights/score_smoothing.py)
+## Inputs for the original analyses
 
-Shared routines for [the sensitivity analyses](2026-12-24-smoothing-dropout-sensitivity/shared.py) and [the score and noise analyses](2026-12-25-score-smoothing-noise-weights/shared.py) support the scripts above.
+Run each analysis from its restored folder. For scripts that read `EXPERIMENTS`, set it to the absolute path of the directory containing all 18 folders. Some scripts also look for inputs relative to their own location.
 
-## Inputs
+- The [Ear-SAAD analysis](decision-model/ear-saad/run.py) reads `tables/splits.csv` and saved scores from a separate sibling directory named `2026-12-12-earsaad-nested-extensions`.
+- [Test 6](validation/52-listeners/listeners.py) uses a local `lock.json`, prepared speech envelopes and overnight contact states.
 
-The original programs use [public recordings](../README.md#run-it), local protocol and file manifests, and saved outputs from earlier analyses. For example, test 6 checks its input files against `lock.json` and reads previously prepared speech envelopes and overnight contact states. These files are outside the public repository. The author can provide protocols and other results on request.
-
-To check the reported means and confidence intervals from the public summaries alone, run `python3 verify_results.py` from the repository root.
+Supply these inputs and the [public recordings](../README.md#run-it) separately. The 19 protocols listed in the manifest are available from the author. The restoration script copies only the public programs and the note.

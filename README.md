@@ -66,15 +66,15 @@ All analyses were offline. The five task datasets contributed 92 participant rec
 
 | Test | Question | Section |
 |:-:|---|:-:|
-| 1 | [Do learned weights protect the worst swap?](programs/2026-12-23-learned-weights-worst-swap/run.py) | V‑B |
-| 2 | [How should a decoder weight spare pairs?](programs/2026-12-23-reliability-weights/run.py) | V‑C |
-| 3 | [What happens when we replay failures from 17 nights?](programs/2026-12-23-real-nights/replay.py) | V‑C |
-| 4 | [When should a recovered pair return?](programs/2026-12-23-when-to-change/waiting.py) | V‑D |
-| 5 | [Do the rules hold over 79 nights at home?](programs/2026-12-23-home-nights/home.py) | V‑C, V‑D |
-| 6 | [Do the findings hold in two additional datasets?](programs/2026-12-23-new-listeners/listeners.py) | V‑A, V‑D |
-| 7 | [Does waiting for agreement help when windows overlap?](programs/2026-12-24-overlapping-windows/overlap.py) | V‑D |
+| 1 | [Do learned weights protect the worst swap?](programs/weighting/learned-weights/run.py) | V‑B |
+| 2 | [How should a decoder weight spare pairs?](programs/weighting/reliability-and-spares/run.py) | V‑C |
+| 3 | [What happens when we replay failures from 17 nights?](programs/validation/ceegrid-17-nights/replay.py) | V‑C |
+| 4 | [When should a recovered pair return?](programs/recovery/delayed-return/waiting.py) | V‑D |
+| 5 | [Do the rules hold over 79 nights at home?](programs/validation/eesm19-79-nights/home.py) | V‑C, V‑D |
+| 6 | [Do the findings hold in two additional datasets?](programs/validation/52-listeners/listeners.py) | V‑A, V‑D |
+| 7 | [Does waiting for agreement help when windows overlap?](programs/recovery/overlapping-windows/overlap.py) | V‑D |
 
-[All programs by research question](programs/README.md) · [Table S36 output labels](programs/2026-12-24-overlapping-windows/README.md)
+[All programs by research question](programs/README.md) · [Table S36 output labels](programs/recovery/overlapping-windows/README.md)
 
 Each test's protocol, program and criteria were fixed before its mean effects were seen. [checksums.csv](checksums.csv) lists the original SHA-256 values and times (author's clock). The protocols are available from the author. The verification script and listener summary were added after submission.
 
@@ -86,7 +86,15 @@ To redraw the ten figures from [figure data](figures/data), use Python 3 and LaT
 python3 figures/draw.py
 ```
 
-The original [analysis programs](programs/README.md) require the public recordings, files from earlier runs and local path settings. The recordings and intermediate files are separate from the summaries used for verification.
+The [program guide](programs/README.md) groups the analyses by research question. The scripts still refer to the original dated folders in [checksums.csv](checksums.csv). The [folder map](programs/paths.csv) connects each original name to its current location.
+
+Run `python3 restore_paths.py --check` to verify all 26 scripts without copying them. The following command recreates the [original directory structure](programs/README.md#restore-the-original-folders) in a new folder.
+
+```bash
+python3 restore_paths.py ../original-programs
+```
+
+Full analyses require the recordings, local path settings and earlier outputs. You can [check the reported results](#check-the-results) directly from the summaries.
 
 <details>
 <summary><b>Public recordings</b></summary>

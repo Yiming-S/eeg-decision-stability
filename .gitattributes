@@ -1,0 +1,4 @@
+# Preserve the archived bytes even when Git converts line endings on checkout.
+/checksums.csv text eol=lf
+/programs/**/*.py text eol=lf
+/programs/**/*.md text eol=lf
