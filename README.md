@@ -1,8 +1,8 @@
 # EEG decision stability
 
-**How should a decoder combine sensor measurements when it does not know which pair will fail?** If the device remembers which pairs were active at the start, it can give more weight to measurements that survive the first replacement.
+**Two devices now use the same electrode pairs. One just added A and the other just added B. Should they weight A and B alike?** Even if A and B are equally reliable, the two devices can preserve different subsets of their previous scores.
 
-[Check the results](#check-the-results) · [The two theorems](#what-the-two-theorems-say) · [Program guide](programs/README.md)
+[Check the results](#check-the-results) · [The three theorems](#what-the-three-theorems-say) · [Program guide](programs/README.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/overview-dark.svg">
@@ -13,21 +13,25 @@
 
 The decision can be which talker a person listens to, or which movement a person imagines. Even with the averaging described below, replacing two pairs changed 16% to 24% of the decisions in three public datasets.
 
-This repository contains the seven earlier tests and selected verification data for *Decision Stability under Sensor Replacement: Minimax Bounds and Weight Design* by [Yiming Shen](https://orcid.org/0009-0004-6282-3755), University of Massachusetts Boston. [Find a result in the current manuscript](#manuscript-guide).
+This repository contains the seven earlier tests and selected verification data for *Decision Stability under Sensor Replacement: Minimax Bounds and the Value of History* by [Yiming Shen](https://orcid.org/0009-0004-6282-3755), University of Massachusetts Boston. [Find a result in the current manuscript](#manuscript-guide).
 
 ## The idea
 
 In the example above, eight working pairs give 70 subsets of four pairs each. Each subset's decoder scores every talker. The device selects the talker with the highest weighted average. When two pairs are replaced, 15 subsets keep exactly the same scores. How much weight should each subset carry?
 
-## What the two theorems say
+## What the three theorems say
 
-Both layouts decode the same time window. A subset present in both gives the same scores in each. The two theorems differ in what can vary and what the rule must protect.
+Both layouts decode the same EEG window. The first two results concern rules that use the current layout. The third asks how much knowing earlier layouts can help.
 
 **Theorem 1 · Scores.** Consider subsets of size $k$ among $m$ active positions. When $d$ positions are replaced uniformly, equal weighting bounds the mean squared change in the fused score by $d(k/m)^2$ times the mean squared change under a single replacement within a subset. No deterministic rule can improve this worst-case factor over score tables if it reads only the current layout’s subset scores and reproduces constant inputs. This includes nonlinear rules.
 
 **Theorem 2 · Decisions.** A small score change can put a different talker first. Under the Gaussian model with independent interactions, interchangeable positions and independent, equal-variance candidate noise, equal weighting minimizes the largest probability of a change of winner over all layout pairs. This comparison covers fixed linear rules whose weights sum to one. The guarantee for the loss rate among each rule’s own correct starts requires the additional conditions in Theorem 2(b).
 
-**A known starting layout · Corollary 2.** A rule protecting just the first replacement can discount each incoming pair. With a factor of ½ per spare, a subset containing two spares receives a factor of ¼ before normalization. In the example above, the 15 unchanged subsets carry 38.71% of the weight, up from 21.43%. The bound for a finite discount concerns noise correlation. The decision and accuracy effects below come from offline EEG comparisons on complete windows.
+**Theorem 3 · The value of history.** Under the Gaussian model in Theorem 2, knowing the starting layout can strictly lower the worst first-swap risk exactly when at least one effect or interaction among the retained sensors has positive variance. For any number of candidates and arbitrary candidate means, layout history can reduce the worst next-swap risk relative to equal weighting by at most $1-1/\sqrt{2}$ (about **29.29%**). This is a sharp limit across models and layout sizes for linear weights that sum to one, depend only on layout history and stay fixed across candidates and windows. It excludes rules that use past scores or decisions.
+
+**How the bound works.** Give each candidate a fixed mean and a pair of standard Gaussian noise terms with correlation $r$, one term per decision. The pairs are independent across candidates. Let $D(r)$ be the probability that the winner changes. Lemma 1 gives $D(r)>\sqrt{1+r^2}\,D(r^2)/(1+r)$ for $0<r<1$. Section 5.2 connects this inequality to the worst next swap. Supplement S4.3 gives the proof and comparison with Borell’s inequality.
+
+**First swap · Corollary 2.** A device can downweight each subset once per incoming pair. With a factor of ½ per spare, a subset containing two spares receives a factor of ¼ before normalization. In the example above, the 15 unchanged subsets carry 38.71% of the weight, up from 21.43%. The bound for a finite discount concerns noise correlation. The decision and accuracy effects below come from offline EEG comparisons on complete windows.
 
 **Which swaps become riskier?** Proposition 1 predicts how small changes in position weights redistribute risk across swaps. The model and the measured slopes below use the same windows. Units are percentage points of additional decision changes per percentage point of extra weight on the replaced pairs.
 
@@ -52,7 +56,20 @@ The programs, figure scripts and data guides keep the labels used in *Stability 
 | Figure 3a–b / [spares.csv](figures/data/spares.csv) | Table 3, Table S19 and S5.4 | Four ways to weight spares. Figure 4c summarizes the half-weight comparison across the two attention datasets and includes losses from common correct starts. |
 | Tests 1 and 6 | Tables S16 and S33 | Held-out risk for the swap selected separately for each person and rule. |
 
-The two follow-ups use archived scores. The electronic supplement to the current manuscript contains the training and participant summaries for optimized weights (Figure 3, S12) and forecasting and spare selection (Figure 5, S13). Table 2 summarizes both. The files support checks of the reported contrasts and intervals without refitting decoders.
+### Where to find the electronic data
+
+The manuscript’s supplementary data archive contains the following files. Extract it and open `index.html` for the numbered tables and figures. The archive’s `README.txt` explains how to check the estimates without refitting the decoders.
+
+| Manuscript result | Supplementary data | What to check |
+|---|---|---|
+| Figure 3 and Table 2 · Weight design | Section S12, Tables S50–S52, `optimized-weights.csv` | Figure 3 evaluates a selected high-risk swap on held-out windows. Table 2 weights motor imagery and Ear-SAAD equally and reports average changes, losses from starts correct under all four rules, and accuracy. |
+| Figure 4c–d · First two-pair swap | Section S5.4, `spares.csv`, `first-swap-transitions.csv`, `cost-ratios.csv` | Fewer correct decisions lost and fewer errors corrected. The cost comparison uses both changes per 1,000 window–swap pairs. |
+| Table 3 · Model rows | Section S5.4, `history-limit.csv` | Compare the numerical search with the analytic bound. The search has no certificate of global optimality. |
+| Figure 5a–c · Two successive single-pair swaps | Section S5.4, `replacement-history.csv`, `figure-5.csv` | Compare a previously unused pair with a returning pair on the same second swap. These exploratory replays measured decision changes only. |
+| Figure 5d · Surrey replay | Section S14.1, Table S21, `figure-5.csv` | Compare discounting the latest arrivals with discounting the original spares. |
+| Figure S7 · Risk forecasts and spare selection | Section S13, Tables S53–S55, `replacement-risk.csv`, `decision-tests.csv` | Forecast single-pair risk for 36 Oldenburg listeners and evaluate spare choices on the last segment. |
+
+**Table S13** belongs to Section S5.1. The variance shares include the mean target lead. The fitted model removes that lead from the noise estimate and enters it separately as a mean.
 
 ### Figure 4c and Table 3
 
@@ -87,16 +104,17 @@ python3 verify_results.py
 | Test 1 · Learned minus equal weights | +0.26 pp | −0.51 to +1.03 |
 | Test 6 · Random minus equal weights | **+1.59 pp** | **+0.88 to +2.30** |
 
-The outcome is how often the decision changes, whether or not it was correct. Positive differences mean fewer changes with equal weights. In test 6, **39 of 52 listeners** had fewer changes (12 of 16 with four talkers and 27 of 36 with two). The two datasets carry equal weight. Test 1 used two other datasets and found no statistically significant difference between learned and equal weights on this measure.
+The outcome is how often the decision changes, whether or not it was correct. Positive differences mean fewer changes with equal weights. In test 6, **39 of 52 listener records** showed fewer changes with equal weighting (12 of 16 with four talkers and 27 of 36 with two). The two datasets carry equal weight. Test 1 used two other datasets and found no statistically significant difference between learned and equal weights on this measure.
 
 [Data guide for the two checks](data/README.md). Test 6 reports random minus equal here. Table S33 reports equal minus random, so the signs and interval endpoints reverse.
 
 ## What the article shows
 
+- **Replacement history.** At the second swap, keeping the original spare labels reduced changes relative to equal weighting for all 40 participants when an unused pair entered. When a pair returned, changes increased for 39 of 40. Keeping each discount until the pair left avoided this reversal (Figure 5c).
 - **Averaging and accuracy.** In exploratory single-window comparisons, averaging changed fewer decisions than a joint decoder in two of three tasks. The reductions were 3.8 and 1.6 percentage points for two talkers and 7.5 and 8.4 for motor imagery across the two analyses. Motor imagery accuracy was about two points lower in the primary analysis. The four-talker comparison was inconclusive.
 - **Recovery and smoothing.** With overlapping windows, most switches came from new EEG. In exploratory replays with a fixed target, exponential smoothing with a time constant of one quarter of a window cut these switches by 78% for two talkers and 59% for motor imagery. Waiting for the two layouts to agree before restoring a pair saved about 0.2 switches per night without smoothing. After smoothing, the largest estimated additional saving was 0.032 per night. The delay in following a new target remains untested.
 
-All analyses were offline. The five task datasets contributed 92 participant records. The failure traces came from other people over two series of 17 and 79 nights.
+All analyses were offline. The five task datasets contributed 92 participant records. Participant overlap between the two four-talker datasets is unknown. The contact histories came from separate sleep studies covering 17 and 79 nights. The prespecified replay in Table S33 combined 52 EEG records from two additional datasets with the 79-night histories. The change rate used 40 nights with eligible transitions and accuracy used 74 nights with decodable data.
 
 ## The seven tests
 
@@ -112,7 +130,7 @@ All analyses were offline. The five task datasets contributed 92 participant rec
 
 [All programs by research question](programs/README.md) · [Table S36 output labels](programs/recovery/overlapping-windows/README.md)
 
-Each test's protocol, program and criteria were fixed before its mean effects were seen. [checksums.csv](checksums.csv) lists the original SHA-256 values and times (author's clock). The protocols are available from the author. The verification scripts, slope inputs and listener summary were added after submission.
+Each test's protocol, program and criteria were fixed before its mean effects were seen. [checksums.csv](checksums.csv) lists the original SHA-256 values and times (author's clock). The protocols are available from the author. The verification scripts, slope inputs and listener summary were added after the seven tests.
 
 ## Run it
 
