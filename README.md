@@ -44,7 +44,7 @@ These are group means. The correlations across participants were 0.56 in Ear-SAA
 
 ## Manuscript guide
 
-The programs, figure scripts and data guides keep the labels used in *Stability of EEG Decoder Decisions When Electrodes Fail and Recover*. The table links those labels to the current manuscript.
+The original programs, figure scripts and data guides retain labels from *Stability of EEG Decoder Decisions When Electrodes Fail and Recover*. The table links those labels to the current manuscript.
 
 | Earlier label or file | Current location | What to check |
 |---|---|---|
@@ -54,11 +54,11 @@ The programs, figure scripts and data guides keep the labels used in *Stability 
 | Figure 2b / [fifths.csv](figures/data/fifths.csv) | Figure 4a, S5.3 | Changes grouped by the weight on replaced pairs. |
 | Figure 2c / [slope inputs](data/slopes/README.md) | Figure 4b, S5.3 | Model and measured slopes. The script and input guide retain the earlier label. |
 | Figure 3a–b / [spares.csv](figures/data/spares.csv) | Table 3, Table S19 and S5.4 | Four ways to weight spares. Figure 4c summarizes the half-weight comparison across the two attention datasets and includes losses from common correct starts. |
-| Tests 1 and 6 | Tables S16 and S33 | Held-out risk for the swap selected separately for each person and rule. |
+| Table II · Tests 1 and 6 | Tables S16 and S33 | Held-out risk for the swap selected separately for each person and rule. |
 
 ### Where to find the electronic data
 
-The manuscript’s supplementary data archive contains the following files. Extract it and open `index.html` for the numbered tables and figures. The archive’s `README.txt` explains how to check the estimates without refitting the decoders.
+The manuscript’s supplementary data archive contains the following files. Extract it and open `additional-data/index.html` for the numbered tables and figures. The archive’s `README.txt` explains how to check the estimates without refitting the decoders.
 
 | Manuscript result | Supplementary data | What to check |
 |---|---|---|
@@ -66,8 +66,19 @@ The manuscript’s supplementary data archive contains the following files. Extr
 | Figure 4c–d · First two-pair swap | Section S5.4, `spares.csv`, `first-swap-transitions.csv`, `cost-ratios.csv` | Fewer correct decisions lost and fewer errors corrected. The cost comparison uses both changes per 1,000 window–swap pairs. |
 | Table 3 · Model rows | Section S5.4, `history-limit.csv` | Compare the numerical search with the analytic bound. The search has no certificate of global optimality. |
 | Figure 5a–c · Two successive single-pair swaps | Section S5.4, `replacement-history.csv`, `figure-5.csv` | Compare a previously unused pair with a returning pair on the same second swap. These exploratory replays measured decision changes only. |
-| Figure 5d · Surrey replay | Section S14.1, Table S21, `figure-5.csv` | Compare discounting the latest arrivals with discounting the original spares. |
+| Figure 5d · How long to discount a pair | Sections S5.4 and S14.1, `figure-5d.csv`, `surrey-contrasts.csv` | Compare the latest arrivals with all arrivals in both settings. Positive differences favor keeping each discount until departure. |
+| Table S21 · Primary Surrey comparison | Section S14.1, `figure-5.csv` (archived rows marked d) | Latest arrivals minus original spares, −0.68 pp [−1.06, −0.29]. This uses a different reference from Figure 5d. |
 | Figure S7 · Risk forecasts and spare selection | Section S13, Tables S53–S55, `replacement-risk.csv`, `decision-tests.csv` | Forecast single-pair risk for 36 Oldenburg listeners and evaluate spare choices on the last segment. |
+
+**Figure 5d.** The [Surrey program](programs/validation/ceegrid-17-nights/replay.py) calls the three rules `spares` (outside the initial layout), `newcomers` (added at the latest change) and `late` (all arrivals, including returns, until departure). The second-swap table calls the last rule `arrivals`. For that swap its weights coincide with `spares` when the second incoming pair was unused. For each participant, use one history in `replacement-history.csv` and subtract the `arrivals` change rate from `newcomers`. For Surrey use analysis 1, `changed`, `newcomers` minus `late` in `surrey-contrasts.csv`. Both files are in the manuscript’s electronic supplement.
+
+| Change rate, latest minus all arrivals (pp) | Matched second swap | Surrey replay |
+|---|---:|---:|
+| NEMAR | +0.35 | −0.44 |
+| Motor imagery | +0.18 | −0.41 |
+| Ear-SAAD | +0.17 | −0.31 |
+
+The fixed second-swap comparison was exploratory. In Surrey, the protocol listed the two comparisons involving `late` as descriptive before replay. Neither entered the three primary Holm tests. Giving the two attention tasks equal weight yields −0.38 pp (pointwise 95% CI −0.59 to −0.17) for latest minus all, and −0.32 pp (−0.50 to −0.15) with the second scores. The intervals account for participants and shared nights (16 eligible nights for NEMAR, 15 for Ear-SAAD). Motor imagery is separate.
 
 **Table S13** belongs to Section S5.1. The variance shares include the mean target lead. The fitted model removes that lead from the noise estimate and enters it separately as a mean.
 
@@ -84,7 +95,7 @@ Use [spares.csv](figures/data/spares.csv), also included in the electronic suppl
 | Correct starts lost | −1.76 | −2.13 to −1.39 |
 | Post-swap accuracy | −0.17 | −0.28 to −0.05 |
 
-For Table 3, keep each cohort separate and compare `spares x0.75`, `spares half`, `spares x0.25` and `spares ignored` with `equal` for `changed` and `after`. Half weight was the prespecified primary comparison. The [overlapping-window replay](programs/recovery/overlapping-windows/README.md) used a different rule for newly active pairs.
+For Table 3, keep each cohort separate and compare `spares x0.75`, `spares half`, `spares x0.25` and `spares ignored` with `equal` for `changed` and `after`. Half weight was the prespecified primary comparison in the two attention tasks. The discounts start from equal weights. The noise and joint-decoder rows use each method’s own starting decisions. The [noise reference](programs/sensitivity/smoothing-and-weighting/noise_weights.py) uses all candidate contacts, including those outside the active layout. The [overlapping-window replay](programs/recovery/overlapping-windows/README.md) used a different rule for newly active pairs.
 
 ## Check the results
 
@@ -110,7 +121,7 @@ The outcome is how often the decision changes, whether or not it was correct. Po
 
 ## What the article shows
 
-- **Replacement history.** At the second swap, keeping the original spare labels reduced changes relative to equal weighting for all 40 participants when an unused pair entered. When a pair returned, changes increased for 39 of 40. Keeping each discount until the pair left avoided this reversal (Figure 5c).
+- **Replacement history.** At the second swap, keeping the original spare labels reduced changes relative to equal weighting for all 40 participants when an unused pair entered. When a pair returned, changes increased for 39 of 40. Keeping each discount until departure avoided that increase (Figure 5c). This rule preserved more decisions than discounting only the latest arrival at the matched second swap. The ordering reversed in Surrey, where fewer pairs were active and changes included additions and removals (Figure 5d).
 - **Averaging and accuracy.** In exploratory single-window comparisons, averaging changed fewer decisions than a joint decoder in two of three tasks. The reductions were 3.8 and 1.6 percentage points for two talkers and 7.5 and 8.4 for motor imagery across the two analyses. Motor imagery accuracy was about two points lower in the primary analysis. The four-talker comparison was inconclusive.
 - **Recovery and smoothing.** With overlapping windows, most switches came from new EEG. In exploratory replays with a fixed target, exponential smoothing with a time constant of one quarter of a window cut these switches by 78% for two talkers and 59% for motor imagery. Waiting for the two layouts to agree before restoring a pair saved about 0.2 switches per night without smoothing. After smoothing, the largest estimated additional saving was 0.032 per night. The delay in following a new target remains untested.
 
@@ -130,7 +141,7 @@ All analyses were offline. The five task datasets contributed 92 participant rec
 
 [All programs by research question](programs/README.md) · [Table S36 output labels](programs/recovery/overlapping-windows/README.md)
 
-Each test's protocol, program and criteria were fixed before its mean effects were seen. [checksums.csv](checksums.csv) lists the original SHA-256 values and times (author's clock). The protocols are available from the author. The verification scripts, slope inputs and listener summary were added after the seven tests.
+Each test's protocol, program and criteria were fixed before its mean effects were seen. [checksums.csv](checksums.csv) lists the original SHA-256 values and times (author's clock). The protocols are available from the author. The verification scripts, slope inputs and listener summary were added after the seven tests. Section S16.2 records the software versions used for the analyses.
 
 ## Run it
 

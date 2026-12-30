@@ -21,13 +21,15 @@ To check the reported numbers, start with the [participant summaries](../data/RE
 
 | Test | Analysis | Supplement |
 |---:|---|---|
-| 1 | [Learned weights and the worst swap](weighting/learned-weights/run.py) | S10.8 |
-| 2 | [Reliability and spare pairs](weighting/reliability-and-spares/run.py) | S10.9 |
-| 3 | [Failures recorded over 17 nights](validation/ceegrid-17-nights/replay.py) | S10.10 |
-| 4 | [Delayed return](recovery/delayed-return/waiting.py) | S10.11 |
-| 5 | [Failures recorded over 79 nights at home](validation/eesm19-79-nights/home.py) | S10.12 |
-| 6 | [Two additional listener datasets](validation/52-listeners/listeners.py) | S10.13 |
-| 7 | [Overlapping windows](recovery/overlapping-windows/overlap.py) · [Output labels for Tables S35 and S36](recovery/overlapping-windows/README.md) | S10.15 |
+| 1 | [Learned weights and the worst swap](weighting/learned-weights/run.py) | S5.3 |
+| 2 | [Reliability and spare pairs](weighting/reliability-and-spares/run.py) | S5.4 |
+| 3 | [Failures recorded over 17 nights](validation/ceegrid-17-nights/replay.py) | S14.1 |
+| 4 | [Delayed return](recovery/delayed-return/waiting.py) | S14.2 |
+| 5 | [Failures recorded over 79 nights at home](validation/eesm19-79-nights/home.py) | S14.3 |
+| 6 | [Two additional listener datasets](validation/52-listeners/listeners.py) | S14.4 |
+| 7 | [Overlapping windows](recovery/overlapping-windows/overlap.py) · [Output labels for Tables S35 and S36](recovery/overlapping-windows/README.md) | S14.6 |
+
+For the [Surrey replay](validation/ceegrid-17-nights/replay.py), `lighter` defines the discount rules. The `late` mask tracks active pairs that have not remained in use continuously since the start. The `newcomers` mask resets at every layout change, including a removal without an addition. See the [manuscript guide](../README.md#manuscript-guide) for the Figure 5d and Table S21 contrasts.
 
 ## Restore the original folders
 
@@ -41,6 +43,10 @@ python3 restore_paths.py ../original-programs
 ```
 
 The first command checks the original manifest and the SHA-256 digests of all 26 scripts without writing files. The second repeats those checks, copies the scripts and the Table S36 note into 18 dated folders, and verifies each copy. Choose a new destination whose parent exists. The script refuses to overwrite an existing path.
+
+## Recorded environments
+
+The [first-swap weighting analysis](weighting/reliability-and-spares/run.py) used Python 3.13.9, NumPy 2.1.3 and SciPy 1.15.3 on macOS. The [Surrey replay](validation/ceegrid-17-nights/replay.py) used Python 3.12.14, NumPy 2.5.4, SciPy 1.18.1 and PyTorch 2.11.0+cu128 on a GeForce RTX 5070 Ti. These versions document the original runs. The three standalone verification commands in the main README use only the Python standard library.
 
 ## Inputs for the original analyses
 
